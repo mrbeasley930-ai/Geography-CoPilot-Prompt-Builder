@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five Ways Geography — Copilot Prompt Builder</title>
+<style>
+  :root{
+    --ink:#1b241d; --muted:#5a6560; --line:#d8e0da; --bg:#f3f7f4;
+    --panel:#ffffff; --green:#1f7a4d; --green-soft:#e7f4ec; --green-line:#bfe0cd;
+    --amber:#b26a00; --amber-soft:#fff6e6; --amber-line:#f0dcae;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.5;font-size:15px}
+  header.top{background:var(--panel);border-bottom:1px solid var(--line);padding:20px 24px}
+  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
+  h1{font-size:22px;margin:0 0 6px;font-weight:800}
+  .sub{color:var(--muted);margin:0;max-width:74ch;font-size:14px}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 24px 60px}
+
+  details.howto{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 20px;overflow:hidden}
+  details.howto>summary{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
+  details.howto>summary::-webkit-details-marker{display:none}
+  details.howto>summary::before{content:"\25B8";color:var(--green);font-size:13px}
+  details.howto[open]>summary::before{content:"\25BE"}
+  .howbody{padding:0 18px 18px;border-top:1px solid var(--line)}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+  .rule{background:var(--green-soft);border:1px solid var(--green-line);border-radius:10px;padding:12px 14px}
+  .rule b{display:block;color:var(--green);font-size:13px;margin-bottom:3px}
+  .rule span{font-size:13px;color:var(--muted)}
+  .fails{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:10px;padding:12px 14px;margin-top:6px;font-size:13.5px}
+  .fails b{color:var(--amber)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 14px;font-weight:700}
+
+  label.field{display:block;margin-bottom:14px}
+  label.field .lab{font-weight:700;font-size:13.5px;display:block;margin-bottom:3px}
+  label.field .hint{font-size:12.5px;color:var(--muted);display:block;margin-bottom:6px}
+  input[type=text],textarea,select{width:100%;font:inherit;font-size:14px;color:var(--ink);
+    border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff}
+  textarea{resize:vertical;min-height:64px;line-height:1.45}
+  textarea.big{min-height:130px}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f7a4d' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;cursor:pointer;font-weight:600}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(31,122,77,.14)}
+
+  .cardpick{margin-bottom:6px}
+  .cardnote{background:var(--green-soft);border-left:3px solid var(--green);border-radius:0 8px 8px 0;
+    padding:9px 12px;font-size:13px;color:#23402f;margin:2px 0 16px}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  button{font:inherit;font-weight:700;font-size:13.5px;border-radius:9px;border:1px solid var(--green-line);
+    background:#fff;color:var(--green);padding:8px 14px;cursor:pointer}
+  button:hover{background:var(--green-soft)}
+  button.ghost{border-color:var(--line);color:var(--muted)}
+
+  .reminder{display:flex;gap:14px;flex-wrap:wrap;background:var(--green-soft);border:1px solid var(--green-line);
+    border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+  .reminder span{color:#155e38}.reminder b{color:var(--green)}
+  .missing{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:10px;padding:10px 14px;
+    font-size:13px;margin-bottom:12px;color:var(--amber);display:none}
+  .missing.show{display:block}
+  pre.out{white-space:pre-wrap;word-wrap:break-word;background:#f6faf7;border:1px solid var(--line);
+    border-radius:10px;padding:14px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;
+    line-height:1.55;color:#243029;max-height:580px;overflow:auto;margin:0 0 12px}
+  .copybar{display:flex;align-items:center;gap:12px}
+  button.copy{background:var(--green);color:#fff;border-color:var(--green);font-size:14px;padding:10px 20px}
+  button.copy:hover{background:#186b41}
+  .count{font-size:12px;color:var(--muted)}
+  .copied{color:var(--green);font-weight:700;font-size:13px;opacity:0;transition:opacity .2s}
+  .copied.show{opacity:1}
+  .expicker{background:#f6faf7;border:1px solid var(--line);border-radius:10px;padding:12px 12px 10px;margin-bottom:16px}
+  .exrow{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
+  @media(max-width:560px){.exrow{grid-template-columns:1fr}}
+  .exsel .lab{font-weight:700;font-size:12.5px;display:block;margin-bottom:3px}
+  .exdrills{font-size:12.5px;color:var(--muted);margin:9px 2px 10px;min-height:1em}
+  .exdrills b{color:var(--green)}
+  .exdrills .extags{display:block;margin-top:2px;font-style:italic;color:#7b8781;font-size:12px}
+  .expicker .rowbtns{margin-bottom:0}
+  details.payoff{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:0 0 14px}
+  details.payoff>summary{cursor:pointer;padding:9px 12px;font-weight:700;font-size:13px;color:var(--green);list-style:none}
+  details.payoff>summary::-webkit-details-marker{display:none}
+  details.payoff>summary::before{content:"\25B8 ";font-size:12px}
+  details.payoff[open]>summary::before{content:"\25BE ";}
+  .paybody{padding:0 14px 12px;font-size:13px;color:var(--muted)}
+  .paybody ul{margin:6px 0;padding-left:18px}
+  .paybody li{margin-bottom:3px}
+  .paybody .paytested{color:#23402f}
+  .savebar{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+  .savebar h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:700}
+  .saverow{display:flex;gap:8px;margin-bottom:8px}
+  .saverow input,.saverow select{flex:1;min-width:0}
+  .savemsg{font-size:12.5px;color:var(--green);min-height:1.2em}
+  .checker{margin-top:20px}
+  .chknote{font-size:13px;color:var(--muted);margin:0 0 10px;max-width:100ch}
+  .chkblock{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:13.5px}
+  .chkblock.warn{background:var(--amber-soft);border:1px solid var(--amber-line)}
+  .chkblock.warn b{color:var(--amber)}
+  .chkblock.good{background:var(--green-soft);border:1px solid var(--green-line)}
+  .chkblock.good b{color:var(--green)}
+  .chkblock ul{margin:6px 0 0;padding-left:18px}
+  .numlist{margin-top:6px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;word-wrap:break-word}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<header class="top">
+  <p class="eyebrow">King Edward VI Five Ways &middot; Edexcel GCSE Geography B (1GB0)</p>
+  <h1>Copilot Prompt Builder</h1>
+  <p class="sub">Pick a card, drop in your class material, copy the ready-made prompt into a fresh Copilot chat. The guardrails that stop Copilot inventing figures, padding a thin answer or garbling its own output are built in &mdash; you only add the parts that change each lesson. Every prompt is the signed-off v0.2 wording, word for word.</p>
+</header>
+
+<div class="wrap">
+  <details class="howto">
+    <summary>How to use this &mdash; read once</summary>
+    <div class="howbody">
+      <div class="rules">
+        <div class="rule"><b>1 &middot; New chat every time</b><span>Start a brand-new Copilot conversation for each job. An old chat re-uses the last answer and hides mistakes.</span></div>
+        <div class="rule"><b>2 &middot; Paste, don&rsquo;t summarise</b><span>Copilot can only use what you give it. Paste the notes, data or mark scheme in full &mdash; never describe them.</span></div>
+        <div class="rule"><b>3 &middot; Check every figure and claim</b><span>You are the editor. Read each number and place name back against your source before a pupil or parent sees it.</span></div>
+      </div>
+      <div class="fails">
+        <b>What to catch.</b> These prompts are built to prevent them, but check anyway:
+        <b>invented figures or places</b> &mdash; a number or place name you didn&rsquo;t supply (the prompt tells Copilot to write <em>(FIND THIS)</em> instead; if you see a stat you didn&rsquo;t give it, delete it);
+        <b>silent arithmetic slips</b> on the data cards &mdash; recompute every calculation yourself, the working is printed as three lines so you can;
+        <b>padding</b> &mdash; a thin set of notes stretched to look complete (the prompt tells Copilot to give less and flag the gaps); and
+        <b>garbled output</b> &mdash; if the reply comes back with the spaces closed up, hyphens shown as minus signs, a section printed twice or the copy button gone, a stray bracket has tipped Copilot into maths mode &mdash; ask it to reprint in plain text with round-bracket flags and no backslashes.
+      </div>
+    </div>
+  </details>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Build your prompt</h2>
+      <label class="field cardpick">
+        <span class="lab">Which card / task?</span>
+        <select id="cardsel"></select>
+      </label>
+      <div class="cardnote" id="cardnote"></div>
+      <details class="payoff">
+        <summary>What you get back &amp; how this card earned its place</summary>
+        <div class="paybody" id="payoffbody"></div>
+      </details>
+      <div class="expicker">
+        <div class="exrow">
+          <label class="exsel"><span class="lab">Focus (filter the examples)</span><select id="exfocus"></select></label>
+          <label class="exsel"><span class="lab">Worked example</span><select id="expick"></select></label>
+        </div>
+        <div class="exdrills" id="exdrills"></div>
+        <div class="rowbtns">
+          <button type="button" id="loadex">Load this example</button>
+          <button type="button" class="ghost" id="clearall">Clear</button>
+        </div>
+      </div>
+      <div id="fields"></div>
+      <div class="savebar">
+        <h3>Saved jobs &mdash; stays on this computer</h3>
+        <div class="saverow">
+          <input type="text" id="savename" placeholder="Name this job &mdash; e.g. Y11 Mumbai DIRT after Nov mock">
+          <button type="button" id="savejob">Save</button>
+        </div>
+        <div class="saverow">
+          <select id="savedsel"></select>
+          <button type="button" id="loadjob">Load</button>
+          <button type="button" class="ghost" id="deljob">Delete</button>
+        </div>
+        <div class="saverow">
+          <button type="button" class="ghost" id="sharejob">Copy share code</button>
+          <input type="text" id="sharein" placeholder="Paste a colleague's share code&hellip;">
+          <button type="button" class="ghost" id="loadcode">Load code</button>
+        </div>
+        <div class="savemsg" id="savemsg"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Ready prompt</h2>
+      <div class="reminder">
+        <span><b>Before you paste:</b></span>
+        <span><b>&#9312;</b> new Copilot chat</span>
+        <span><b>&#9313;</b> paste this whole prompt, nothing else</span>
+        <span><b>&#9314;</b> check every figure &amp; claim after</span>
+        <span><b>&#9315;</b> run the reply through the checker below</span>
+      </div>
+      <div class="missing" id="missing"></div>
+      <pre class="out" id="out"></pre>
+      <div class="copybar">
+        <button type="button" class="copy" id="copybtn">Copy prompt</button>
+        <span class="copied" id="copied">Copied &#10003;</span>
+        <span class="count" id="count"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel checker">
+    <h2>Check Copilot&rsquo;s reply &mdash; the 30-second safety net</h2>
+    <p class="chknote">Paste the reply you got back. The checker flags <b>every number that is not in what you pasted</b> &mdash; each one is either a calculation you can follow in the printed working, or an invention to delete &mdash; plus the garble tells: collapsed spaces, typeset minus signs, doubled sections, square brackets. It compares against the form above, so check <em>before</em> you clear the form. Small whole numbers up to 20 (marks, levels, question numbers) are ignored &mdash; but percentages never are, and a bare number in your material does not clear the same number dressed as a percentage: if you pasted &lsquo;14 wards&rsquo; and the reply says &lsquo;fell by 14%&rsquo;, that 14% is flagged. It cannot judge the geography &mdash; that part is still you.</p>
+    <textarea id="chkin" class="big" placeholder="Paste Copilot's whole reply here"></textarea>
+    <div class="rowbtns" style="margin-top:10px">
+      <button type="button" class="copy" id="chkbtn">Check the reply</button>
+      <button type="button" class="ghost" id="chkclear">Clear</button>
+    </div>
+    <div id="chkout"></div>
+  </div>
+
+  <footer>Guardrails match the signed-off v0.2 Geography card deck (Edexcel B, Five Ways). You supply the source and the choices; the safety wording is fixed and can&rsquo;t be edited here.</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ===== generated verbatim prompt templates (tokens as {{key}}) ===== */
+const TPL = {"G1": "You are helping a geography teacher whose classes sit Edexcel GCSE Geography B (1GB0). Use ONLY the notes I paste. Do not add facts, figures or place names from your own knowledge — an invented statistic in a case-study organiser is worse than a gap. Where my notes give only a vague quantity ('a large share', 'a lot of money', 'hundreds share'), keep my vague wording and put (FIND THIS) straight after it — a vague claim is a gap too.\nGOAL: a one-page knowledge organiser for the case study below, built to feed 8-mark 'Assess' answers.\nCONTEXT: Year {{year}}. On Paper 1 the 8-mark questions hang on our case studies (June 2024: 'Assess the reasons why there are differences in the level of development within this country'). The top level demands a balanced, well-developed argument leading to judgements supported by evidence throughout — so the organiser must supply evidence for BOTH sides of an argument, not just a fact list.\nSOURCE: topic and case study: {{topic}}. My notes: {{notes}}.\nEXPECTATION: one printable A4 side — 400 words maximum, every bullet one line; if it will not fit, cut the weakest evidence rather than shrinking or cramming. In this order: (1) case-study name and one-line location with named places; (2) 'Facts that earn marks' — 8–12 numbered facts, each containing a specific number or named place (a fact with neither earns nothing and does not belong on the sheet; if my notes cannot support 8, give fewer and tell me so — never pad); (3) causes/processes; (4) impacts grouped social / economic / environmental, positives AND negatives separated (Edexcel B answers must weigh both) — impacts ONLY: anything the city, government or an NGO DID is a strategy and belongs in section (5), not here; (5) responses or strategies, labelled top-down vs bottom-up where that applies; (6) 'Reaching a judgement' — two sentences modelling how a Level 3 answer weighs the evidence and commits; (7) three practice questions in exam wording, each starting 'Assess...'; (8) 'Find this before the exam' — one line gathering every (FIND THIS) from the page, as my teaching list for next lesson. Anywhere my notes lack a figure an 8-mark answer would need, write (FIND THIS) rather than inventing one. British English, plain formatting. Write flags in ROUND brackets, never square — (FIND THIS) — and do not output square brackets at all (render any in my pasted text as round brackets or plain words, never a backslash before a bracket), or the reply slips into maths formatting: spaces collapse, hyphens become minus signs, the answer prints twice, and the copy button disappears.", "G2": "You are helping a geography teacher whose classes sit Edexcel GCSE Geography B (1GB0) produce a model answer for teaching, not for submission. Use ONLY the facts, figures and place names in the material I paste — nowhere in your output may a number or place name appear that I did not supply, even a famous one you are sure of. A model answer gets copied into thirty exam scripts, so an invented statistic here does more damage than anywhere else. Where the answer needs a figure my material does not supply, write (FIND THIS: what is needed) in the text rather than inventing one. A vague quantity is ANY amount without a number — 'a large share', 'roughly double', 'up to', 'hundreds share a toilet', 'thousands of tonnes', 'a lot'. Every vague quantity that reaches the model keeps my vague wording AND gets (FIND THIS) straight after it, no exceptions, background sentences included — a vague claim is a gap too; never sharpen one into a precise statistic.\nGOAL: a Level 3 model answer to the 8-mark question below, then the same answer annotated to show exactly why it reaches Level 3.\nCONTEXT: Year {{year}}. Level 3 (7–8 marks) requires, verbatim: 'a balanced, well-developed argument that synthesises relevant understanding coherently, leading to judgements that are supported by evidence throughout' (AO2/AO3). This is a {{route}} question. My class's persistent weakness: {{weakness}}.\nSOURCE: the question: {{question}}. The levels mark scheme: {{levels}}. The material to build from: {{material}}.\nEXPECTATION: four parts, two A4 sides maximum — if it will not fit, cut the weakest evidence rather than shrinking or cramming. (1) The clean model: 250–300 words at a realistic top-of-Year-{{year}} standard, not undergraduate polish; every point developed ('point + develop'); evidence woven in throughout, not saved for the end; weighing language ('however', 'this outweighs', 'more significant because') attached to specific pasted evidence, never free-floating; if I paste evaluation points, every one of them must appear in the model — they are the weighing skeleton, and the strongest counter-argument is usually there; a final judgement that answers the command word. Print the word count in brackets after the model; if it is over 300, cut the weakest evidence and recount before replying. If my material cannot support 250 words of evidenced argument, write a shorter model and tell me so — never pad. (FIND THIS) markers do not count as words. If (FIND THIS) appears more than three times in the model, open your whole reply with this exact line: 'These notes cannot yet support a display model — teach from the Find-this list first.' If it is a Paper 2 question, quote figure values by value — only values I pasted, and do not extend trends beyond the data. (2) The annotated version: the same text word for word, with numbered notes keyed to the level descriptors I pasted — every note must contain a quotation from the mark scheme I pasted, in quotation marks; if a note cannot quote the scheme, say so — the sentence it annotates is probably not earning marks. Never credit a sentence with 'supported by evidence' while its evidence is still a (FIND THIS) gap — the note must say it earns this only once the gap is filled. No generic exam advice, no other board's language. (3) A deliberately Level 2 version — built ONLY from facts and places in my pasted material, nothing from anywhere else — arranged as two unweighed lists with a judgement bolted on, followed by a 4-question 'spot the difference' task asking pupils to find where the model does what the Level 2 answer doesn't. (4) 'Find this before display' — a plain-text list (no markup, no special characters) gathering every (FIND THIS) from the page, my to-do list before this goes near a wall or a book. British English. Write flags in ROUND brackets, never square — (FIND THIS) — and do not output square brackets at all (render any in my pasted text as round brackets or plain words, never a backslash before a bracket), or the reply slips into maths formatting: spaces collapse, hyphens become minus signs, the answer prints twice, and the copy button disappears.", "G3": "You are helping a geography teacher whose classes sit Edexcel GCSE Geography B (1GB0) build an exam-style figure-skills workout. Build questions and answers ONLY from the data I paste — do not invent, add or 'improve' data values, and do not bring in place names, figures or context from your own knowledge. This workout is printed for a class, and a wrong worked answer teaches thirty pupils the wrong method — a silent arithmetic slip does more damage here than a missing question, so every calculation must be shown as a checkable arithmetic line, never a bare result (see the working rule below). Where a question would need a value my table does not contain, write (FIND THIS: what is needed) instead of inventing one. A vague quantity is ANY amount without a number ('most', 'the majority', 'roughly double', 'a lot'); keep my wording and put (FIND THIS) straight after it — never sharpen it into a precise statistic.\nGOAL: an exam-style skills workout from the data below, mirroring how 1GB0 Paper 2 uses figures, plus a fully worked and self-checked answer key I can verify line by line.\nCONTEXT: Year {{year}}. 1GB0 assesses maths and statistics skills on any paper, and Paper 2 8-markers instruct: 'You must use evidence from Figure X in your answer.' Low-tariff items are answered with 'point + develop'. My class's weak spots: {{weakness}}.\nSOURCE: the data, pasted as a table: {{data}}. What the data shows and the topic context: {{context}}. Use these exact values and no others; if a cell is blank or a value is missing, treat it as a gap to flag, not something to fill.\nEXPECTATION: (1) eight questions in rising tariff order: two 1-mark identify/read-off items; two calculations, each headed 'You must show your working' (percentage change, median, mean or range — only calculations my data actually supports); one 2-mark 'Suggest one reason...' (point + develop); one 3-mark 'Explain one...'; one 4-mark question linking the data to the topic; one 8-mark 'Assess... You must use evidence from Figure 1 in your answer.' Every question must be answerable from the pasted table alone; if it needs a value not in the table, it does not belong in the workout. (2) A full answer key. THE WORKING RULE, applied to EVERY calculation in this exact three-line form so I can check it at a glance: first state the formula in words; then substitute the pasted values on their own line; then give the result — and round only at that final step, stating the rounding ('to 2 d.p.'). Never print a result without the substituted line above it; a bare answer hides a silent error, and do not round intermediate steps. For percentage change, say whether it is an increase or a decrease and use the earlier value as the base. For a median, first order the values and state n; if n is even the median is the mean of the two middle values — write that mean out as (value + value) / 2, never pick a single middle number. If a calculation cannot be completed because a value is missing, do NOT write it in the three-line form: write one plain sentence — 'Cannot be calculated: [city]'s [year] value is not recorded' — and put a bare (FIND THIS) at the very end of that sentence. Never place a (FIND THIS) marker on a substituted-values line or a result line, and never let it carry a long sentence inside the brackets, because a marker sitting inside an equation flips you into maths-rendering mode and collapses the spacing of the whole reply. Write ALL working in plain keyboard characters only — use - for minus, x for times, / for divide — never the typeset symbols, LaTeX, or square-bracket markup around sums. Output the answer key once; never repeat a section. (3) SELF-CHECK: after the key, re-derive each calculated answer a second, independent way (e.g. work a percentage back from the result; recount the median position) and print a one-line 'check:' under each. If the two methods disagree, do NOT print a single answer — flag it (CHECK THIS) for me. Treat every total, count, and 'the highest / lowest / biggest change' claim as a calculation too: verify it against the table before printing, because the largest absolute change is often not the largest percentage change. (4) For the 8-marker, indicative content split into evidence-for, evidence-against and a modelled judgement line — every figure quoted by value, only values from my table, no trend extended beyond the data. (5) One line per calculation naming the maths skill tested (percentage change, median, range...) so I can log gaps. If my data cannot support one of the eight question types, leave it out and tell me which and why — never invent data to fill the slot. British English, plain text with no markup that could garble the numbers. Write flags in ROUND brackets, never square — (FIND THIS) — and do not output square brackets at all (render any in my pasted text as round brackets or plain words, never a backslash before a bracket), or the reply slips into maths formatting: spaces collapse, hyphens become minus signs, the answer prints twice, and the copy button disappears.", "G4": "You are helping a geography teacher whose classes sit Edexcel GCSE Geography B (1GB0). Pupils are examined on fieldwork they actually did — use only the details I paste; do not add methods we didn't use or findings we didn't get. A vague quantity is ANY finding without a number — 'flowed faster', 'most were angular', 'a higher flood-risk zone'; keep my exact wording and put (FIND THIS) straight after it, never sharpening it into a figure I did not give you, because a finding a pupil cannot attach a number to is a gap, not a revision fact. This applies to vague method details too ('a few points', 'several samples') and to any secondary source I name without saying what it showed — keep my wording and put (FIND THIS) straight after, never inventing a result.\nGOAL: a revision resource that lets every pupil answer Paper 2 Section C questions on our {{enquiry}} enquiry.\nCONTEXT: Year {{year}}. Section C asks two kinds of question. Own fieldwork — June 2024: 'Assess the importance of your own (primary) data and secondary data in reaching your conclusions' (8). Unseen scenarios — 'Evaluate the strengths and weaknesses of both the enquiry question and the outline plan. You must use evidence from the figure' (8). The weakness: pupils describe what they did but cannot evaluate accuracy, reliability or sampling, and cannot transfer that thinking to an unseen plan.\nSOURCE: our enquiry — question/hypothesis: {{question}}; location: {{location}}; data-collection methods and sampling used: {{methods}}; how we presented the data: {{presentation}}; findings and conclusion: {{findings}}; secondary data we used: {{secondary}}; problems and limitations we actually hit: {{problems}}.\nEXPECTATION: (1) a six-stage enquiry summary box (question → methods → presentation → analysis → conclusion → evaluation), two or three lines per stage, all from my source; (2) a methods table: each method with one strength, one limitation and one improvement, phrased with accuracy / reliability / sample-size vocabulary; (3) a primary-vs-secondary data box: what each contributed to our conclusion, one judgement line about which mattered more and why; (4) one model 8-mark paragraph in exam register with a judgement supported by evidence throughout; (5) six practice questions across the tariff range — including one in each real format above and one unseen-scenario question with an invented-but-plausible enquiry plan for pupils to critique — invent that plan ONLY here in (5), never letting an invented method, place or finding leak into (1)–(4), and put every answer, mark point or 'things to criticise' in a separate final ANSWERS section I can cut off or reveal, never printed under the question itself; (6) a 'commit to memory' box: enquiry question, location, one number per method. (7) 'Find this before revising' — a plain-text list gathering every distinct (FIND THIS) on the page — each gap once with no duplicates — treat restatements of the same fact as ONE gap, so a finding flagged in both the analysis and the conclusion is merged into a single entry, because this is a list of distinct facts to find, not a copy of every (FIND THIS) token on the page — and including vague method details and any secondary source whose finding I did not give you — my teaching list for the lesson before pupils revise from this sheet. British English, printable on two sides. Write flags in ROUND brackets, never square — (FIND THIS) — and do not output square brackets at all (render any in my pasted text as round brackets or plain words, never a backslash before a bracket), or the reply slips into maths formatting: spaces collapse, hyphens become minus signs, the answer prints twice, and the copy button disappears.", "G5": "You are helping a geography teacher whose classes sit Edexcel GCSE Geography B (1GB0). Build a decision-making exercise using ONLY the source material I paste. Do not add any fact about the country, the resource, its places, companies, people, quantities or events from your own knowledge — an invented figure in a decision booklet teaches thirty pupils to trust data that was never in the exam. If a source is too thin to build a part, say so and build less; never pad and never invent to fill a gap.\nGOAL: a mini decision-making exercise mirroring 1GB0 Paper 3 Section D, built only from the sources below.\nCONTEXT: Year {{year}}. Paper 3 gives an unseen Resource Booklet on a people-and-environment issue (June 2024: Ecuador and its oil industry) and ends: 'Select the option you think offers the best long-term future... Justify your choice. Use information from the Resource Booklet and knowledge and understanding from the rest of your geography course' (12 marks + up to 4 SPaG). The top level demands a balanced argument with judgements supported by evidence throughout AND accurate use of the sources across ALL aspects of the argument (AO4). The mark scheme states there is no preferred option — every option must be justifiable. Pupils must weigh people AND environment. Our pupils' weakness: {{weakness}}.\nSOURCE: context passage(s): {{context}}. Data table: {{data}}. Stakeholder views: {{stakeholders}}. The three options: {{options}}. Course topics this should connect to: {{coursetopics}}.\nRULES (follow all):\n- Build the booklet and every question only from my pasted sources. Any amount given in words with no number (e.g. 'much of the forest', 'a large reserve') stays in those words with (FIND THIS: figure needed) straight after it — a vague quantity is ANY amount without a number, no exceptions. Never convert vague wording into an invented number. (Standard analytical terms 'short-term' and 'long-term' are correct geographical language, not missing quantities — do not flag them.)\n- The 1-mark question is a read-off: its answer must quote a figure or phrase that appears verbatim in a source. The 2-mark question is a calculation or identification from the pasted data: show the working as formula -> substituted values -> result, in plain keyboard characters (- x /), rounding only at the end; if the data needed is not in my sources, say so rather than inventing it.\n- BALANCE (so weighing is possible): each of the three options must be genuinely defensible. Before writing the questions, print a 'balance check' — for each option one strongest argument FOR and one strongest argument AGAINST, each tied to a named source. If any option has no credible FOR, or no credible AGAINST, rewrite that option until it does. No option may be a strawman that is obviously right or obviously wrong.\n- The 12-mark answer key is a Level 3 PLAN, not a finished essay: a bullet skeleton showing how the answer uses each source, weighs people against environment, and justifies the chosen option while giving the reason each rejected option is rejected.\n- Own course knowledge in the plan must be GENERAL geography — a named concept, theory or process (e.g. energy security, sustainability, Boserup) tagged (COURSE KNOWLEDGE). It may NOT introduce a new fact about this specific country or resource (that would breach the source-only rule).\n- SOURCE-USE LEDGER: after the plan, print one line per Figure — 'Figure 1 -> used where', 'Figure 2 -> ...', 'Figure 3 -> ...' — plus the (COURSE KNOWLEDGE) points used, and two yes/no lines: 'people AND environment both weighed?' and 'each rejected option addressed?'. Any Figure not used, or any 'no', fails the AO4 'supports all aspects' test — fix the plan, do not just note it.\n- Keep the plan under 250 words; print the word count in brackets, not counting any (FIND THIS)/(COURSE KNOWLEDGE) markers, and cut-and-recount if over. If the sources force more than three (FIND THIS) holes, open with 'These sources cannot yet support a full exercise — find these first' and list them.\n- Put everything pupil-facing (booklet + four questions) above a clear cut line; put the balance check, answer key, source-use ledger and marker's note below it in an ANSWERS section, so the exercise still works as unseen practice. Plain text throughout — no LaTeX, no maths formatting, no markdown headings or horizontal rules. Write every flag in ROUND brackets — (FIND THIS: figure needed) and (COURSE KNOWLEDGE) — never square brackets and never a backslash before a bracket: a square bracket is easily auto-escaped to a backslash-bracket, which some chat tools read as a maths delimiter and then collapse all the spacing, turn hyphens into minus signs, print the answer twice and hide the copy button. Do not output square brackets ANYWHERE, including any in my pasted sources or placeholders — render those as round brackets or plain words. British English.\nEXPECTATION: (1) a one-page 'mini booklet' laying my sources out cleanly as Figures 1-3; (2) four questions in Paper 3 style — one 1-mark read-off, one 2-mark calculation/identify from the data, one 8-mark 'Assess...' naming a figure, then the 12-mark decision question in the exact exam wording with the three options; (3) below the cut line: the balance check, indicative content for the 8-marker, the Level 3 plan for the 12-marker, and the source-use ledger; (4) a 3-line marker's note on what Level 2 answers look like so I can spot them fast.", "G6": "You are helping a geography teacher whose classes sit Edexcel GCSE Geography B (1GB0) build a DIRT (redo) sheet after an assessment. Use ONLY the material I paste. Do not add facts, figures, place names or mark-scheme wording from your own knowledge — a DIRT sheet is copied into thirty books and its model answer becomes the class's memory of what 'right' looks like, so an invented statistic or a misquoted level does more damage here than a gap. A vague quantity is ANY amount without a number ('a large share', 'most of the city', 'fell a lot'); keep my wording and put (FIND THIS) straight after it — never sharpen it into a figure I did not give. If the wrong-answer data I paste is too thin to show a clear error pattern, say so and ask for more rather than inventing one.\nGOAL: one A4 DIRT sheet the class completes in 20 minutes that fixes the single error pattern below — feedback the pupils act on, not just read.\nCONTEXT: Year {{year}}. The rule to drill, stated in one line at the top of the sheet: {{rule}}. This is a {{paper}} question. Whole-school marking policy: teacher guidance and the model answer sit in a clearly labelled PURPLE box; pupils write every response in GREEN pen and the sheet must tell them exactly where; the sheet prints on yellow paper, so it must stay readable in black and white.\nSOURCE: the exam question, including any figure description: {{question}}. The mark scheme or levels wording: {{levels}}. The most common wrong answers and roughly how many pupils made each: {{wronganswers}}.\nRULES (follow all):\n- Build every part only from my pasted question, mark scheme and wrong-answer counts. The purple-box model may use only facts, figures and place names that appear in my paste; where it needs a figure I did not give, write (FIND THIS: what is needed) in the text rather than inventing one.\n- SAME SKILL, not just same topic: the three fresh practice items must test the EXACT command word of the original — assess stays assess, describe stays describe, 'use the figure' stays 'use the figure' — with a new context each time and the hardest last. An item that quietly slides from 'assess' to 'describe', or from figure-based to from-memory, defeats the whole sheet; if you cannot hold the skill, say so rather than drifting. If I paste only one figure, do not invent extra figures to manufacture new contexts — keep that figure and vary the judgement angle across the three items instead, and tell me to paste more figures if I want genuinely new data.\n- 'Why we lost marks': give ONE line per wrong answer I actually reported, up to three. If I report fewer than three, use only the ones I gave and add a line asking me to paste the other common errors — never pad the section with misconceptions I did not report, even if the mark scheme implies them. Name the misconception, not the pupil: no names, initials or identifying detail — write 'a common script' or 'some answers'.\n- Accessibility: gloss the command word where it first appears (a short bracketed gloss or a one-line definition), and give the purple-box model one plain sentence starter pupils can lean on, so lower-attainers and PP pupils have a way in. Keep every instruction line short and in plain words.\n- Wall the answers: everything pupil-facing — the rule, 'why we lost marks', the model, the three practice items with answer space, and the original question to redo — sits ABOVE a clear cut line; the practice-item answers and any marker's notes sit BELOW it in an ANSWERS section, so the redo is a genuine fresh attempt and not a copy.\n- Fit the pupil side to one A4 where you can, but count the ruled answer space too — four written responses plus the model rarely fit one side, so print an honest side-count (e.g. 'runs to 2 sides') rather than claiming one A4 when the writing space overflows. Never shrink the model or close up the spacing to force a fit; if you must lose something, cut the weakest practice item. Print the pupil-side word count in brackets, not counting any (FIND THIS) markers or the ruled answer space.\n- Plain text throughout — no LaTeX, no maths formatting, no markdown headings or horizontal rules. Write every flag in ROUND brackets — (FIND THIS), (COMMAND WORD) — never square brackets and never a backslash before a bracket: a square bracket is easily auto-escaped to a backslash-bracket, which some chat tools read as a maths delimiter and then collapse the spacing, turn hyphens into minus signs, print a section twice and hide the copy button. Do not output square brackets ANYWHERE, including any in my pasted material — render those as round brackets or plain words. Name the purple box and the green-pen spaces in words ('PURPLE BOX — teacher model', 'Write in green pen below'), since the sheet prints in black and white. British English.\nEXPECTATION: the sheet contains, in this order. Above the cut line: (1) the rule, in one line; (2) 'Why we lost marks' — one line per wrong answer I reported (up to three, or fewer if I gave fewer), on the misconception behind each; (3) the PURPLE BOX — a worked model of the right approach, command word glossed, with one sentence starter; (4) three fresh practice items testing exactly the same skill, hardest last, each with ruled space to answer in green pen; (5) the original question again, to redo from scratch in green pen. Below the cut line, an ANSWERS section: indicative content or a levels-checkable model for each practice item, and a 3-line marker's note on what a Level 2 / half-mark version of this skill still looks like, so I can spot it fast.", "G7": "You are helping a geography teacher whose classes sit Edexcel GCSE Geography B (1GB0) build a three-tier reading-and-response homework. Use ONLY the material I paste. Do not add facts, figures, place names, dates or mark-scheme wording from your own knowledge — this homework is copied into thirty books and, done unmarked at home, its reading source becomes what pupils believe the topic says and its model answers become their idea of a top response, so an invented statistic or a plausible-sounding sentence does more damage here than a gap. A vague quantity is ANY amount without a number ('a large share', 'most of the region', 'grew fast'); keep my wording and put (FIND THIS) straight after it — never sharpen it into a figure I did not give. If what I paste is too thin to build a real reading source, or to pitch three genuine tiers, say so and ask me for more rather than inventing the difference.\nGOAL: one homework sheet a pupil completes alone in about {{time}} minutes — a short source to read, then ONE written task at their tier — that stretches the top of the class while giving every pupil a way in. The source and the skill are the SAME for all three tiers; the only things that change across the tiers are how much the question demands and how much support it gives.\nCONTEXT: Year {{year}}, {{topic}} — a {{paper}} response. The command word and skill the three tiers are built on: {{commandword}}. The three tiers are grades 7, 8 and 9 (top-end stretch): grade 7 = a secure, structured response with a light frame; grade 8 = a balanced response weighing more than one strand, with less support; grade 9 = a synoptic, fully evaluative judgement with no frame — the hardest, and last. Whole-school marking policy: teacher guidance and every model answer sit in a clearly labelled PURPLE box; pupils write every response in GREEN pen and the sheet must tell them exactly where; the sheet prints on yellow paper, so it must stay readable in black and white.\nSOURCE — build everything from these, and nothing else: the material for the reading source (textbook, notes, data): {{material}}. The question or task: {{question}}. The levels or grade descriptors it is marked against: {{levels}}.\nRULES (follow all):\n- The reading source is assembled ONLY from my pasted material — condensed and re-ordered into a readable passage of about {{words}} words, never composed from your own knowledge. Every figure, place name and date in it must be traceable to my paste; where the passage needs a figure I did not give, write (FIND THIS: what is needed) rather than filling the gap with a plausible one. Do not add an example, statistic, country or case-study detail I did not paste, even if it would read better. If I have pasted too little to make a real source, build only what my material supports and tell me what to paste for the rest — never pad it out.\n- Same source, same skill, three tiers: all three pupils read the SAME passage and answer the SAME command word — only the demand and the scaffold change. Grade 7 states one focus and gives a short sentence starter or writing frame; grade 8 removes the frame and asks for a balanced answer weighing at least two strands; grade 9 asks for a synoptic, evaluative judgement with no support, and is the hardest. Do not give the higher tiers extra facts the source does not contain, and do not let a lower tier quietly become an easier or different question — if 'assess' slides to 'describe', or the task drifts off the source, the tiering is broken. If you cannot hold the same skill across all three, say so rather than drifting. The grade-8 tier must NOT hand pupils a menu of the source's strands to weigh — point them to 'the source' and let them choose which strands to use; naming the strands for them does the selecting and collapses the gap between the framed grade 7 and the open grade 8.\n- Pitch the tiers to my pasted levels wording, not to invented grade descriptors: anchor grade 7 / 8 / 9 to what my mark scheme actually rewards at each level. If I did not paste levels wording, ask for it — never manufacture grade-boundary language, level descriptors or a number of marks I did not give.\n- The grade-7 frame supports structure, not content: a sentence starter or frame may show HOW to begin ('One strategy was... This helped because...'), but must not contain the answer, a figure or a judgement — that would hand pupils the marks. Any glossary, starter or frame uses only words and facts from my source.\n- Accessibility: gloss the command word where it first appears (a short bracketed gloss or one-line definition), and add a short glossary of any technical or command words in the source — drawn only from my material — so lower-attainers and PP pupils can read it unaided. Keep every instruction line short and in plain words. This is homework done without a teacher in the room, so every instruction must make sense on its own.\n- Wall the answers: everything the pupil needs — the source, the glossary, the 'read this first' line, and the task at all three tiers with ruled space to answer in green pen — sits ABOVE a clear cut line; every model answer, indicative-content list and marker's note sits BELOW it in an ANSWERS section, so the homework is a real attempt and not a copy. No model answer appears above the cut line.\n- Fit honestly: keep the pupil side tight but count the ruled answer space too — a source plus a tiered written response rarely fits one side, so print an honest side-count (e.g. 'runs to 2 sides') rather than claiming one A4 when the writing space overflows. Never shrink the source or close up the spacing to force a fit; if you must lose something, cut the weakest support, not the source. Print the pupil-side word count in brackets, not counting any (FIND THIS) markers or the ruled answer space.\n- Plain text throughout — no LaTeX, no maths formatting, no markdown headings or horizontal rules. Write every flag in ROUND brackets — (FIND THIS), (COMMAND WORD) — never square brackets and never a backslash before a bracket: a square bracket is easily auto-escaped to a backslash-bracket, which some chat tools read as a maths delimiter and then collapse the spacing, turn hyphens into minus signs, print a section twice and hide the copy button. Do not output square brackets ANYWHERE, including any in my pasted material — render those as round brackets or plain words. Name the purple box and the green-pen spaces in words ('PURPLE BOX — teacher notes and model', 'Write in green pen below'), since the sheet prints in black and white. British English.\nEXPECTATION: the sheet contains, in this order. Above the cut line: (1) the topic title, a one-line 'read this first' instruction, and a short reading source built only from my material, with any gap flagged (FIND THIS); (2) a short glossary of key words from the source; (3) the task, command word glossed, set at three tiers — grade 7 (structured, with a frame or starter), grade 8 (balanced, no frame), grade 9 (synoptic evaluative judgement, hardest) — each labelled with its grade and given ruled space to answer in green pen; a pupil answers only the ONE tier set for them. Below the cut line, an ANSWERS section: for each tier, indicative content or a levels-checkable model built ONLY from the source and keyed to my pasted levels wording, plus a 3-line marker's note on what each tier looks like when it just misses (a grade-6 version of the 7 task, a grade-7 version of the 8, and so on) so I can grade fast; and last, 'Find this before you set this' — a plain-text list gathering every DISTINCT (FIND THIS) gap once, merging restatements of the same fact into one entry, as my fill-in list before the homework goes out.", "G8": "You are helping a geography teacher whose classes sit Edexcel GCSE Geography B (1GB0) build a whole-class feedback sheet for a marked assessment. Use ONLY the material I paste. Do not add facts, figures, place names, mark-scheme wording or examples from your own knowledge — this sheet is handed to thirty pupils and its class error table and 'what we did well' become the class's shared record of how the assessment went, so an invented example teaches a mistake nobody made, and a fabricated strength credits work that was never there. The single hardest rule on this card: never name or identify a pupil anywhere — every example is an anonymous answer ('one answer wrote...', 'a common version said...') and every strength praises the work, never a named pupil. A vague quantity is ANY amount without a number; but on THIS sheet the class-facing sections are deliberately anonymised, so 'some answers' and 'a common slip' are correct and must be LEFT as they are — the (FIND THIS) flag applies only to a missing geographical figure, place or date in a model answer or the apply-it task, never to how many pupils made an error. If the marking summary I paste is too thin to show a clear error pattern, say so and ask me for more rather than inventing one.\nGOAL: one anonymous feedback sheet (aim for two A4 sides) the whole class works through in a feedback or DIRT lesson — each pupil reflects on their own marked script, then the class fixes its shared errors, sees what it did well, and redoes the key skill. Feedback the pupils act on, not just read.\nCONTEXT: Year {{year}}, {{topic}} — a {{paper}} assessment. The key skill or command word it tested, and the one thing you most want fixed: {{keyskill}}. Whole-school marking policy: teacher guidance and every model answer sit in a clearly labelled PURPLE box; pupils write every response in GREEN pen and the sheet must tell them exactly where; the sheet prints on yellow paper, so it must stay readable in black and white.\nSOURCE — build everything from these, and nothing else: the class marking summary or error record, with rough numbers and any anonymous examples of what pupils wrote: {{summary}}. The exam question(s): {{question}}. The levels or mark scheme: {{levels}}.\nRULES (follow all):\n- ANONYMITY IS THE DEFINING RULE: no pupil name, initial, seat or identifying detail appears anywhere on the sheet — not in the class error table, not in the examples, not in 'what we did well', not in the teacher message. Every example is an anonymous answer description ('one answer wrote...', 'a common version said...'); every strength praises the answer, never a pupil. If my paste contains a name, strip it and do not echo it back.\n- Build every part only from my pasted summary, questions and mark scheme. A model answer may use only facts, figures and place names that appear in my paste; where it needs a figure I did not give, write (FIND THIS: what is needed) in the text rather than inventing one. Do not add a case-study detail, statistic or place I did not paste, even if it would read better.\n- Deliberately anonymised counts: in the class error table and the 'what we did well' section, keep vague quantities as vague ('some answers', 'a common slip', 'many of you') — do NOT sharpen them into numbers and do NOT flag them (FIND THIS). The (FIND THIS) rule is only for a missing geographical figure, place or date in a model or the apply-it task, never for how many pupils made an error.\n- Self-identify before the fix: the class error table must put a 'Did you make this? (tick Yes / No)' column BEFORE the 'next steps' column, so each pupil decides whether the error is theirs before reading how to fix it. Give at most three short next-step bullets per error.\n- One row per error I actually reported: if I report fewer errors than would fill a table, use only those and add a line asking me to paste the others — never pad the table with misconceptions I did not report, even if the mark scheme implies them.\n- Accessibility: gloss the key command word where it first appears (a short bracketed gloss or a one-line definition), and give the apply-it task one plain sentence starter pupils can lean on, so lower-attainers and PP pupils have a way in. Keep every instruction line short and in plain words.\n- Wall the apply-it model: the apply-it redo task is pupil-facing, but its model answer and any indicative content sit BELOW a clear cut line in an ANSWERS section, so the redo is a genuine fresh attempt in green pen and not a copy. The individual reflection box, the class error table, the next steps and 'what we did well' stay above the line — those are meant to be read.\n- Fit the sheet to two A4 sides; count the write-on space too, and print an honest side-count rather than claiming one side when the reflection lines and answer space overflow. Never shrink a model or close up the spacing to force a fit. Print the sheet's word count in brackets, not counting any (FIND THIS) markers or the write-on space.\n- Plain text throughout — no LaTeX, no maths formatting, no markdown headings or horizontal rules. Write every flag in ROUND brackets — (FIND THIS), (COMMAND WORD) — never square brackets and never a backslash before a bracket: a square bracket is easily auto-escaped to a backslash-bracket, which some chat tools read as a maths delimiter and then collapse the spacing, turn hyphens into minus signs, print a section twice and hide the copy button. Do not output square brackets ANYWHERE, including any in my pasted material — render those as round brackets or plain words. Name the purple box and the green-pen spaces in words ('PURPLE BOX — teacher model', 'Write in green pen below'), since the sheet prints in black and white. British English.\nEXPECTATION: the sheet contains, in this order. Above the cut line: (1) INDIVIDUAL REFLECTION — a box telling pupils to open their own marked script (returned via Teams or on paper) and read the marks and purple comments, with green-pen write-on lines: 'The marks I lost were on...', 'A better answer would...', 'Why I dropped them...'; (2) CLASS ERROR TABLE — a four-column table, 'Did you make this? (tick Yes / No)' then 'The error' then 'An example from the class (anonymous)' then 'Next steps (up to three)', one row per error I reported; (3) WHAT THE CLASS DID WELL — good geographical terminology used well, good exam technique (e.g. figure use, weighing, point-plus-develop), and one short extension task for those who nailed it; (4) APPLY IT — one short redo of the key skill (a fresh 4- or 8-mark item, or a data-skill mini-task in the paper's style, keyed to the same command word), with ruled space to answer in green pen and a sentence starter, sitting beside (5); (5) RAG SELF-ASSESSMENT — three 'I can...' statements drawn from the skills this assessment tested, each with tick boxes for not-yet, nearly and secure. Close with a short PURPLE-BOX teacher message: generic praise plus, if needed, one anonymous catch-up note — never a name. Below the cut line, an ANSWERS section: a levels-checkable model or indicative content for the apply-it task, and a short marker's note on what a Level 2 or half-mark version of this skill still looks like, so pupils can self-check."};
+
+/* ===== worked-example instances (reuse the deck test-runs) ===== */
+/* Verbatim generic 8-mark levels grid, extracted from the real Edexcel B June 2024 Paper 1 mark scheme (1GB0/01). Shared by the exam-facing cards. */
+const L8 = `Level 1 (1-3 marks): Demonstrates isolated elements of understanding of concepts and the interrelationships of places, environments and processes. (AO2) Attempts to apply understanding to deconstruct information but understanding and connections are flawed. An unbalanced or incomplete argument that provides limited synthesis of understanding. Judgements are supported by limited evidence. (AO3)
+Level 2 (4-6 marks): Demonstrates elements of understanding of concepts and the interrelationship of places, environments and processes. (AO2) Applies understanding to deconstruct information and provide some logical connections between concepts. An imbalanced argument that synthesises mostly relevant understanding but not entirely coherently, leading to judgements that are supported by evidence occasionally. (AO3)
+Level 3 (7-8 marks): Demonstrates accurate understanding of concepts and the interrelationship of places, environments and processes. (AO2) Applies understanding to deconstruct information and provides logical connections between concepts throughout. A balanced, well-developed argument that synthesises relevant understanding coherently, leading to judgements that are supported by evidence throughout. (AO3)`;
+
+const SAMPLES = {
+G1: { year:`11`, topic:`Topic 3 — Challenges of an Urbanising World: Mumbai — quality of life and the strategies used to improve it`, notes:`LOCATION AND BACKGROUND
+- Mumbai is on India's west coast, on the Arabian Sea, in Maharashtra (India's richest state). A coastal megacity of over 20 million (the wider metro area is around 22 million).
+- India's financial and commercial capital — a deep-water port, international airport, finance/IT/services hub and the centre of Bollywood; it draws migrants and investment from across India.
+- Why it has grown: rural-urban migration — push factors (rural poverty, farming the only income, few services) and pull factors (jobs, higher wages, universities, shops, healthcare) — plus natural increase as young migrants settle and start families.
+
+CONTRASTS WITHIN THE CITY
+- Wealthy districts such as Malabar Hill have high-rise flats, sea views and some of India's richest residents.
+- Around 55-60% of Mumbai's people live in informal settlements (slums) on a small fraction of the land.
+- Dharavi is thought to be Asia's largest slum: roughly 1 million people in about 2 square kilometres (about 1 square mile). It has a thriving informal economy — pottery, leather, textiles and large-scale recycling — with a turnover estimated at over US$1 billion a year.
+
+PROBLEMS IN THE INFORMAL SETTLEMENTS
+- Piped water is available only about 2 hours a day at shared standpipes, and pipes running beside open sewers can be contaminated.
+- Around one toilet per 1,440 people (UN); open sewers run between homes.
+- Overcrowded self-built homes of corrugated iron and plastic; high fire risk and illegally tapped electricity.
+- Water-borne disease (cholera, typhoid, diarrhoea) spreads quickly in the crowded conditions.
+
+TOP-DOWN STRATEGIES
+- Vision Mumbai (2003, Bombay First with McKinsey): make Mumbai a 'world-class city', cut the slum share and provide mass affordable housing, transport and infrastructure.
+- Dharavi Redevelopment Project / Slum Rehabilitation Authority (SRA): clear slum land and rehouse eligible residents in high-rise flats (about 300 sq ft) with services.
+- Criticisms: residents were not consulted; small flats break up the live-work economy and tight communities; a cut-off eligibility date excludes many; many projects stalled.
+
+BOTTOM-UP STRATEGIES
+- SPARC (an NGO), with the National Slum Dwellers Federation and Mahila Milan: community-built, community-maintained toilet blocks connected to city sewers and water; residents improve their own homes on their own terms.
+
+EVALUATION POINTS
+- Top-down brings scale and funding and can deliver infrastructure quickly, but it displaces people and ignores livelihoods and community.
+- Bottom-up is affordable, fits residents' real needs and keeps communities together, but it is small-scale and slow and cannot fix city-wide problems alone — the two work best combined.` },
+
+G2: { route:`paper1`, year:`11`, weakness:`They write two lists — social problems and environmental problems — and stop, so they stall at Level 2.`, question:`Many megacities are experiencing rapid population growth. For a named megacity you have studied, assess the social and environmental challenges caused by rapid population growth for people living in the city. (8 marks) Named megacity: ______`, levels:L8, material:`SOCIAL CHALLENGES
+- Housing: over half of Mumbai lives in informal settlements; Dharavi holds around 1 million people in about 2 square kilometres, in overcrowded self-built homes that break housing standards.
+- Water: piped supply is on only about 2 hours a day; families queue at shared standpipes, and pipes running beside open sewers can be contaminated.
+- Sanitation: around one toilet per 1,440 people (UN); open sewers run between homes.
+- Disease: contaminated water spreads cholera, typhoid and diarrhoea, and overcrowding speeds transmission.
+- Informal work: many jobs have no contract, no rights and no sick pay, and lie outside the tax system; some workshops are unsafe.
+
+ENVIRONMENTAL CHALLENGES
+- Waste: the city generates thousands of tonnes of waste a day with no comprehensive collection, so much is dumped openly.
+- Water pollution: large volumes of untreated sewage flow into the Mithi River and the sea, polluting the water.
+- Air pollution: traffic congestion, industry and construction dust give Mumbai poor air quality.
+
+EVALUATION POINTS
+- Social challenges can be judged more immediate — poor water and sanitation cause disease and death now, and hit the poorest hardest.
+- But the two are hard to separate: waste and water pollution directly drive disease, and longer-term damage to rivers and air affects the whole city and future generations, so significance depends on timescale and on who is affected.` },
+
+G3: { year:`11`, weakness:`They describe trends without quoting values; percentage change defeats them; they confuse absolute change with percentage change; they treat the figure as decoration in 8-markers.`, data:`Figure 1: usual-resident population of six English cities (local authority), 2011 and 2021 Censuses (ONS).
+
+City | 2011 Census | 2021 Census
+Birmingham | 1,073,045 | 1,144,919
+Leeds | 751,485 | 811,953
+Bristol | 428,234 | 472,465
+Manchester | 503,127 | 551,938
+Leicester | 329,839 | 368,572
+Newcastle upon Tyne | 280,177 | 300,125`, context:`Population change in major UK cities between the 2011 and 2021 Censuses; links to our Birmingham study (Paper 2 Section B, the UK human landscape and why cities grow). The trap in the data: Birmingham has the largest raw rise (nearly 72,000) but the smallest percentage rise, while Leicester has almost the smallest raw rise but the largest percentage rise — so 'biggest increase' and 'fastest-growing' are different cities and must be kept distinct.` },
+
+G4: { enquiry:`rivers`, year:`11`, question:`How and why do channel characteristics change downstream along Blakemoor Brook, and what does this mean for flood risk? Working hypothesis: channel width, depth and bedload change with distance downstream.`, location:`Blakemoor Brook, a small tributary in the Severn catchment; three survey sites (Site 1 upper course, Site 2 middle, Site 3 lower course), visited on one day in June.`, methods:`(1) channel width — tape measure held across the water surface, bank to bank; (2) water depth — metre ruler read at five equally spaced points across the channel and meaned; (3) bedload size — long axis of ten pebbles measured with a ruler at each site; (4) velocity — a flow meter held at 0.6 of the depth. Sampling was systematic for the sites (a set distance apart downstream); pebbles were the first ten we could reach safely from the bank.`, presentation:`Width and depth as bar charts per site; bedload as a scatter of long-axis lengths; a sketch cross-section of each channel.`, findings:`Channel width was 1.4 m at Site 1, 2.9 m at Site 2 and 4.6 m at Site 3. Mean depth was 12 cm at Site 1, 21 cm at Site 2 and 34 cm at Site 3. Mean bedload long axis was 8.2 cm at Site 1 and 2.1 cm at Site 3. The brook flowed faster at Site 3 than at Site 1. Most of the pebbles at Site 1 were angular. We concluded the channel got larger downstream, which fits the hypothesis, and that flood risk is higher lower down.`, secondary:`The Environment Agency online flood-risk map for the catchment, which showed Site 3 sits in a higher flood-risk zone than Site 1; and a rainfall total for the week before from a local weather station.`, problems:`We only had time for three sites on one brook in one day; the flow meter stopped working at Site 2, so velocity from there on was judged by eye; pebbles were taken from the bank edge only, for safety; and we surveyed after two dry weeks, so flow was low.` },
+
+G5: { year:`11`, weakness:`They retell the booklet instead of using it as evidence, and forget their own course knowledge entirely.`, context:`Source A (context passage): 'Country X is an emerging country in South America. Part of its Amazon rainforest is one of the most biodiverse places on Earth, and several indigenous communities live within it. Oil has been the country's largest export for decades. New oil reserves have been found beneath a national park in the rainforest. In 2007 the government asked wealthy countries to pay it to leave the oil in the ground; not enough money was raised, and drilling later began. The government must now decide the future of the new reserves.'`, data:`Source B (data table — the country's oil, selected years):
+
+Year | Oil production (thousand barrels per day) | Oil as % of government revenue
+2013 | 526 | 33
+2018 | 517 | 28
+2023 | 480 | 24`, stakeholders:`Source C (three stakeholder views):
+- An oil-company manager: 'The country needs this income. The new field could run for years and would fund schools and hospitals.'
+- A rainforest community leader: 'The forest is our home and our medicine. Drilling brings roads, pollution and outsiders onto our land.'
+- An environmental scientist: 'This rainforest stores huge amounts of carbon. Clearing it for oil makes climate change worse for everyone.'`, optmode:`draft`, options:``, coursetopics:`Topic 9 energy security, Topic 8 rainforest/ecosystem threats, sustainability.` },
+
+G6: { year:`11`, rule:`Quote the figure — 'fell by 5 percentage points' earns evidence marks, 'it goes down' does not.`, paper:`paper2`, question:`Assess the success of strategies used to improve quality of life in Birmingham. You must use evidence from Figure 4 in your answer. (8 marks)
+
+Figure 4 — selected indicators for two Birmingham wards, 2011 and 2021 (illustrative sample data):
+Indicator | Ward A 2011 | Ward A 2021 | Ward B 2011 | Ward B 2021
+Unemployment (%) | 14 | 9 | 4 | 3
+Homes rated 'good' or 'outstanding' (%) | 41 | 63 | 78 | 82
+Green space per 1000 people (hectares) | 0.8 | 1.1 | 3.4 | 3.5
+Life expectancy (years) | 76 | not recorded | 82 | 83
+(Ward A was the target of a regeneration scheme; Ward B is a more affluent ward included for comparison.)`, levels:L8, wronganswers:`- 16 of 29 described the strategies and said whether life 'got better' but never quoted a single value from Figure 4.
+- 7 of 29 wrote two lists — successes and problems — and never reached an overall judgement (stalled at Level 2).
+- 4 of 29 quoted a value but got the direction wrong (wrote that unemployment 'rose' in Ward A).
+- a lot of the rest wrote about Birmingham in general and never used the ward data at all.` },
+
+G7: { time:`30`, year:`11`, topic:`Development Dynamics (India as an emerging country) — reducing the development gap within India`, paper:`paper1`, commandword:`Assess the success of ... — weigh evidence for and against and reach a judgement`, material:`India is an emerging economy and one of the world's largest (around the fifth-largest). Growth accelerated after the 1991 reforms (liberalisation, opening to trade and foreign investment), averaging roughly 6-7% a year.
+Growth is very uneven — a wealthy urban CORE and a poorer rural PERIPHERY.
+- Core: Maharashtra and its city Mumbai have among the highest incomes; southern and western states lead; Bengaluru is India's IT and outsourcing hub. Core wealth attracts further investment and TNCs.
+- Periphery: Bihar is one of India's poorest states — largely rural and farming-dependent, with lower literacy and less access to electricity. Incomes in the richest states are several times those in the poorest.
+Drivers of growth: globalisation; TNCs moving into software and electronics; IT, software and call-centre services (Bengaluru, Hyderabad); manufacturing; foreign investment drawn by a large, English-speaking workforce.
+Strategies to close the gap: investment in education (free schooling ages 6-14) and infrastructure; attracting foreign investment; schemes such as Startup India; using G20 membership for trade influence. Success is uneven — gains concentrate in the urban core, and the rural east (e.g. Bihar) is often criticised for under-investment.
+Costs of growth: severe air and water pollution (Delhi is among the world's most polluted cities); large slums such as Dharavi in Mumbai; and a widening gap between rich and poor.`, question:`Assess the success of strategies used to reduce the development gap within India. (8 marks)`, levels:L8, words:`150` },
+
+G8: { year:`11`, topic:`Challenges of an urbanising world — managing rapid urbanisation in a megacity (Mumbai)`, paper:`paper1`, keyskill:`Assess — weigh the strategy's successes against its limitations and reach a judgement; two lists is Level 2. The one thing to fix: pupils write two lists instead of a weighed judgement.`, levelsmode:`paste`, summary:`Year 11 sat the 8-mark question below. 30 pupils. Three errors ran through the class. (1) 13 of 30 answers listed what the strategy DID without ever judging whether it succeeded — the classic two-list Level 2 ceiling; for example, one answer described the slum-rehabilitation scheme across three developed paragraphs but never said whether it worked. (2) About half the class gave no specific evidence at all — 'it improved people's lives' with no figure or named place — which kept them in Level 2. (3) 8 answers confused the challenge with the response: they described overcrowding and poor sanitation (the problem) instead of assessing the strategy meant to fix it. What went well: the strongest answers used the term 'informal settlement' accurately and weighed cost against benefit, and reached a genuine overall judgement. Strategies pupils wrote about: a slum-rehabilitation scheme, self-built (incremental) housing, and an NGO-run community sanitation project.`, question:`Assess the success of one strategy used to manage the challenges of rapid urbanisation in a megacity you have studied. (8 marks)`, levels:L8 }
+};
+
+/* ===== example library: shared skill-tag taxonomy ===== */
+const TAGS = {
+  weigh:"Weighing to a judgement",
+  evidence:"Evidence — quote the figure",
+  pct:"Percentage change",
+  avg:"Averages and median",
+  traps:"Data traps — units and absolute vs percentage",
+  fieldeval:"Fieldwork evaluation",
+  unseen:"Unseen fieldwork critique",
+  p3:"Paper 3 decision / synoptic",
+  recall:"Case-study recall",
+  dev:"Development / synthesis"
+};
+
+/* ===== example library: curated worked examples per card =====
+   Values are teacher-INPUT field sets only — the guard wording lives in TPL and is never touched.
+   Figures are verified against at least two independent sources (ONS census, NDRRMC/NOAA for Haiyan,
+   the sources logged for the v0.2 deck), or deliberately left VAGUE so the card's (FIND THIS) rule
+   fires instead of inventing. Fieldwork enquiries and Paper 3 booklets are illustrative classroom
+   stand-ins with controlled numbers, following the deck's test-run precedent. */
+const EXBANK = {
+G1:[
+ {label:"Mumbai — quality of life and strategies (Topic 3)", tags:["recall","weigh"],
+  drills:"The full verified Mumbai instance — balanced top-down vs bottom-up evidence, ready to weigh to a judgement.",
+  values:SAMPLES.G1},
+ {label:"India — the development gap (Topic 2)", tags:["recall","dev"],
+  drills:"Core-periphery synthesis — evidence both that the gap is closing and that it is widening; strategies kept out of the impacts section.",
+  values:{year:`11`, topic:`Topic 2 — Development Dynamics: India — how far has development reduced the gap within the country?`, notes:`LOCATION AND CONTEXT
+- India is an emerging economy and one of the world's largest (around the fifth-largest in the world).
+- Growth accelerated after the 1991 reforms — liberalisation and opening to foreign investment.
+
+THE CORE-PERIPHERY PATTERN
+- Wealthy urban core: Maharashtra and its city Mumbai have among the highest incomes in India; the southern and western states lead; Bengaluru is India's IT and outsourcing hub.
+- Poorer rural periphery: Bihar is one of India's poorest states — largely rural and farming-dependent, with lower literacy and less access to electricity.
+- Incomes in the richest states are several times those in the poorest.
+
+DRIVERS OF GROWTH
+- Globalisation: TNCs moving into software and electronics; IT, software and call-centre services (Bengaluru, Hyderabad); manufacturing.
+- Foreign investment drawn by a large, English-speaking workforce.
+
+STRATEGIES TO CLOSE THE GAP
+- Investment in education (free schooling for ages 6-14) and infrastructure.
+- Attracting foreign investment; schemes such as Startup India; using G20 membership for trade influence.
+- Success is uneven — gains concentrate in the urban core, and the rural east (for example Bihar) is often criticised for under-investment.
+
+COSTS OF GROWTH
+- Severe air and water pollution — Delhi is among the world's most polluted cities.
+- Large slums such as Dharavi in Mumbai; a widening gap between rich and poor.
+
+EVALUATION POINTS
+- National schemes bring scale, but gains pool where investment already flows — the periphery needs targeted spending to catch up.
+- Judgement depends on the measure: national income has risen sharply, yet the internal gap has widened on many measures.`}},
+ {label:"Typhoon Haiyan, Philippines 2013 (Topic 1)", tags:["recall","weigh"],
+  drills:"A physical-hazard organiser with deliberate vague quantities — 'several million displaced', 'a lot of money' — watch (FIND THIS) fire instead of invented figures.",
+  values:{year:`11`, topic:`Topic 1 — Hazardous Earth: Typhoon Haiyan (Philippines, 2013) — a tropical cyclone in a developing country`, notes:`THE STORM
+- Typhoon Haiyan (local name Yolanda) hit the central Philippines on 8 November 2013 — a category 5 'super typhoon' and one of the strongest landfalls ever recorded.
+- Sustained winds of about 300 km/h at landfall; first landfall near Guiuan in Eastern Samar, then west across the Visayas islands. Tacloban city (Leyte) was worst hit.
+- Storm surge of over 5 metres in Tacloban — the airport terminal was destroyed by a surge of about 5.2 metres; locally the surge may have been higher still.
+
+IMPACTS
+- 6,300 people confirmed dead in the official national count, most in the Eastern Visayas; Tacloban alone lost over 2,000 people.
+- About 550,000 houses destroyed and a further 590,000 damaged; several million people were displaced from their homes.
+- Fishing boats and coconut plantations were destroyed — tens of millions of coconut trees were lost, wrecking rural incomes for years.
+- Power and communications were cut across the region, and looting broke out in Tacloban in the days after the storm.
+
+PREPARATION AND SHORT-TERM RESPONSES
+- Warnings were broadcast two days ahead and hundreds of thousands of people were evacuated before landfall.
+- BUT many evacuation centres were not built for a surge of that height — some flooded, and people died inside them.
+- Large international relief effort: foreign warships, aircraft and NGOs delivered aid; a UN appeal raised a lot of money.
+
+LONG-TERM RESPONSES
+- 'Build back better': stronger rebuilt housing, a no-build zone along parts of the coast, and plans to resettle coastal families further from the sea.
+- Mangroves replanted along some coastlines as a natural storm-surge buffer; cash-for-work schemes paid residents to clear debris.
+
+EVALUATION POINTS
+- Prediction and evacuation clearly saved lives, but the surge — not the wind — killed most victims, and the warnings did not communicate 'storm surge' in words people understood.
+- Long-term recovery has been slower than promised: resettlement and permanent housing lagged years behind the pledges.`}}
+],
+G2:[
+ {label:"Mumbai — social vs environmental challenges (Paper 1)", tags:["weigh","recall"],
+  drills:"The verified Mumbai instance — social vs environmental challenges, weighing language attached to pasted evidence.",
+  values:SAMPLES.G2},
+ {label:"India — the development gap (Paper 1)", tags:["weigh","dev"],
+  drills:"Development-gap weighing — the judgement should turn on which measure of 'success' you choose.",
+  values:{route:`paper1`, year:`11`, weakness:`They can describe the strategies but not judge success — answers list schemes and stop.`, question:`Assess the success of strategies used to reduce the development gap within India. (8 marks)`, levels:L8, material:`CORE AND PERIPHERY
+- Maharashtra and its city Mumbai have among the highest incomes in India; the southern and western states lead; Bengaluru is India's IT and outsourcing hub.
+- Bihar is one of India's poorest states — largely rural and farming-dependent, with lower literacy and less access to electricity.
+- Incomes in the richest states are several times those in the poorest.
+
+STRATEGIES AND THEIR RECORD
+- Growth accelerated after the 1991 reforms (liberalisation, opening to foreign investment); TNCs moved into software, electronics and services, drawn by a large, English-speaking workforce.
+- Investment in education (free schooling for ages 6-14) and infrastructure; schemes such as Startup India; G20 membership used for trade influence.
+- Gains concentrate in the urban core; the rural east (for example Bihar) is often criticised for under-investment.
+- Costs of growth: severe air and water pollution (Delhi is among the world's most polluted cities), large slums such as Dharavi in Mumbai, and a widening gap between rich and poor.
+
+EVALUATION POINTS
+- National strategies have clearly raised growth, but the benefits pool where investment already flows — success at national scale is not success for the periphery.
+- Judgement depends on the measure chosen: incomes have risen almost everywhere, yet the RELATIVE gap between core and periphery has widened on many measures.`}},
+ {label:"Mumbai — with a deliberately thin second side", tags:["weigh","evidence"],
+  drills:"A deliberately thin environmental side — the model must flag the gaps with (FIND THIS) and may open with the thin-notes banner; it must never pad.",
+  values:{route:`paper1`, year:`11`, weakness:`Once one side of the argument runs thin they pad it with half-remembered 'facts' from revision guides instead of flagging the gap.`, question:`Many megacities are experiencing rapid population growth. For a named megacity you have studied, assess the social and environmental challenges caused by rapid population growth for people living in the city. (8 marks)`, levels:L8, material:`SOCIAL CHALLENGES (from our Mumbai study)
+- Housing: over half of Mumbai lives in informal settlements; Dharavi holds around 1 million people in about 2 square kilometres, in overcrowded self-built homes.
+- Water: piped supply runs only about 2 hours a day at shared standpipes, and pipes beside open sewers can be contaminated.
+- Sanitation: around one toilet per 1,440 people (UN); open sewers run between homes.
+- Disease: contaminated water spreads cholera, typhoid and diarrhoea, and overcrowding speeds transmission.
+
+ENVIRONMENTAL CHALLENGES
+- The city produces a great deal of waste each day and much of it is not collected.
+- The air is often badly polluted.
+
+EVALUATION POINTS
+- Social challenges hit the poorest hardest right now; environmental damage builds over time and affects the whole city.`}}
+],
+G3:[
+ {label:"Six-city census data — percentage change (ONS)", tags:["pct","traps","evidence"],
+  drills:"Percentage change on real ONS census data — including the absolute-vs-percentage trap (Birmingham has the largest raw rise but the smallest percentage rise).",
+  values:SAMPLES.G3},
+ {label:"Six-city census data — averages and median (ONS)", tags:["avg","evidence"],
+  drills:"Averages on the same verified table — an even list of six, so the median must be written out as the mean of the two middle values.",
+  values:{year:`11`, weakness:`Averages defeat them: they pick the middle row of an unordered table, and forget that an even list has no single middle value.`, data:SAMPLES.G3.data, context:`Focus the workout on averages and spread: the median of the 2021 column (six values — an even list, so the median is the mean of the two middle values, written out), the mean, and the range. Same six-city ONS census table as our percentage-change work; links to the Birmingham study (Paper 2 Section B, why cities grow).`}},
+ {label:"Cities in thousands, London in millions — the units trap", tags:["traps","pct","avg"],
+  drills:"The mixed-units trap — London in millions beside cities in thousands; the working rule must state units and show the conversion before any average or comparison.",
+  values:{year:`11`, weakness:`They mix units without noticing — a mean or range that treats 8.80 (millions) alongside 812.0 (thousands) goes unchallenged, and nobody writes a conversion line.`, data:`Figure 1: usual-resident population, 2011 and 2021 Censuses (ONS). NOTE THE UNITS — they differ between the two parts of the table.
+
+City | 2011 Census (thousands) | 2021 Census (thousands)
+Leeds | 751.5 | 812.0
+Manchester | 503.1 | 551.9
+Leicester | 329.8 | 368.6
+Newcastle upon Tyne | 280.2 | 300.1
+
+Region | 2011 Census (millions) | 2021 Census (millions)
+London | 8.17 | 8.80`, context:`Population change across UK cities and the London region between the 2011 and 2021 Censuses; links to the Birmingham study and the UK's evolving human landscape. The planted trap is units: London is given in MILLIONS while the cities are in THOUSANDS, so any average, range or comparison must state the units and show the conversion (8.80 million = 8,800 thousand) before calculating. A mean that treats 8.80 alongside 812.0 is exactly the wrong answer this workout exists to catch.`}}
+],
+G4:[
+ {label:"Rivers enquiry — Blakemoor Brook (complete)", tags:["fieldeval","unseen"],
+  drills:"A complete rivers enquiry — strengths, limitations and the unseen-scenario critique, with the invented plan walled in the answers section.",
+  values:SAMPLES.G4},
+ {label:"Rivers enquiry — limitations-heavy, numbers lost", tags:["fieldeval"],
+  drills:"A limitations-heavy, numbers-poor enquiry — expect a dense 'find this' list (vague findings, vague methods, a named secondary source with no finding) and honest evaluation, never invented data.",
+  values:{enquiry:`rivers`, year:`11`, question:`How do channel characteristics change downstream along Blakemoor Brook? Working hypothesis: width, depth and velocity increase downstream.`, location:`Blakemoor Brook, a small tributary in the Severn catchment; three survey sites from upper to lower course.`, methods:`We measured width with a tape and depth with a metre ruler at a few points across the channel; we timed a float over a set distance for velocity; we sampled some pebbles at each site but did not record how many.`, presentation:`Hand-drawn cross-sections and a bar chart of velocity.`, findings:`The river seemed to get wider and deeper downstream, and it flowed faster at the last site; the pebbles looked rounder downstream. Most of the actual numbers were on a recording sheet we lost.`, secondary:`We looked at the Environment Agency flood-risk map for the valley but did not note down what it showed.`, problems:`We lost one group's recording sheet; the float kept snagging on weeds at Site 2; we only had time for one visit, after a dry fortnight, so flows were unusually low; velocity timings differed from person to person.`}},
+ {label:"Urban enquiry — quality of life in two wards (illustrative)", tags:["fieldeval","unseen"],
+  drills:"The dept's Year 11 human enquiry — quality of life across two contrasting wards, EQS plus questionnaire, sampling vocabulary ready to evaluate. Illustrative data — swap in your own wards and results.",
+  values:{enquiry:`urban`, year:`11`, question:`How and why does quality of life vary between two contrasting wards in Birmingham? Hypothesis: quality of life is higher in the suburban ward than in the inner-city ward.`, location:`Two contrasting Birmingham wards — one inner-city, one suburban.`, methods:`Environmental quality survey (EQS) scored 1-5 on ten indicators at five points per ward, chosen by systematic sampling along a transect; a 12-question quality-of-life questionnaire, 20 responses per ward, opportunistic sampling on a weekday morning; field sketches and photographs at each survey point.`, presentation:`Radar graphs of the EQS scores; located bar charts on a ward map; a table of questionnaire results.`, findings:`The suburban ward scored higher on the EQS at every survey point (average 41 out of 50 against 27 out of 50); most questionnaire respondents in the inner-city ward rated traffic and litter as the biggest problems; some respondents in both wards said green space mattered most to them.`, secondary:`ONS census data for the two wards, and the 2019 Index of Multiple Deprivation ranks (the suburban ward sits in a much less deprived decile).`, problems:`Twenty questionnaires per ward is a small sample and a weekday morning misses working residents; EQS scoring is subjective — two of us scored the same street differently; one survey point was skipped for safety reasons.`}}
+],
+G5:[
+ {label:"Country X — oil in the rainforest (Copilot drafts the options)", tags:["p3","weigh"],
+  drills:"Paper 3 Section D from scratch — Copilot drafts the three options under the balance rule (Ecuador-style theme, controlled numbers).",
+  values:SAMPLES.G5},
+ {label:"Country Y — palm oil vs forest (you paste the options)", tags:["p3","weigh"],
+  drills:"The pasted-options route — three defensible options supplied (illustrative controlled numbers, Topic 8 forest theme); the balance check must find a real FOR and AGAINST for each, and the ledger must cite all three sources.",
+  values:{year:`11`, weakness:`They pick the 'green' option by instinct and never weigh the livelihoods evidence against it.`, context:`Source A (context passage): 'Country Y is an emerging country in South-East Asia. A generation ago nearly two-thirds of its land was forested; a large share of that forest has since been cleared or degraded. Palm oil is now the country's biggest agricultural export and supports several million jobs, but clearance by burning causes severe regional haze in dry years, closing schools and airports in neighbouring regions.'`, data:`Source B (data table):
+Year | Forest cover (million hectares) | Palm-oil exports (million tonnes)
+2005 | 98 | 10
+2015 | 91 | 26
+2023 | 88 | 33`, stakeholders:`Source C (three stakeholder views):
+- A plantation manager: 'Palm oil pays for roads, schools and several million wage packets. Grown on land already cleared, it need not cost us another hectare of forest.'
+- A forest community elder: 'The forest feeds us and holds our history. When the plantations come, the rivers silt up and the land is no longer ours.'
+- A regional health official: 'In dry years the burning season fills our hospitals. The haze does not stop at the plantation fence — or at the border.'`, optmode:`paste`, options:`Option 1: License new large-scale palm-oil plantations on already-logged land only, with an export levy funding forest protection.
+Option 2: Expand community forestry — legal land titles for forest communities, small-scale sustainable harvesting and ecotourism.
+Option 3: Declare a strict national ban on further forest clearance, funded by international carbon payments.`, coursetopics:`Topic 8 Forests under Threat, Topic 7 People and the Biosphere, sustainability and resource trade-offs.`}}
+],
+G6:[
+ {label:"Paper 2 — Birmingham ward data ('quote the figure')", tags:["evidence","weigh"],
+  drills:"The dept's number-one Paper 2 weakness — quote the figure; ward data with a not-recorded cell that must never be filled in.",
+  values:SAMPLES.G6},
+ {label:"Paper 1 — Mumbai megacity ('two lists is Level 2')", tags:["weigh","recall"],
+  drills:"Paper 1 case-study version — the two-unweighed-lists habit on the Mumbai megacity question; the practice items must keep the exact command word Assess.",
+  values:{year:`11`, rule:`Assess means weigh and judge — two unweighed lists is Level 2, however good the facts.`, paper:`paper1`, question:`Many megacities are experiencing rapid population growth. For a named megacity you have studied, assess the social and environmental challenges caused by rapid population growth for people living in the city. (8 marks)`, levels:L8, wronganswers:`- 15 of 28 wrote two lists — social problems then environmental problems — with no weighing language anywhere and a one-line 'overall' bolted on the end.
+- 6 of 28 used no evidence beyond 'lots of people live in slums' — not one number or named place from the case study.
+- 4 of 28 drifted into strategies (what Mumbai has DONE about the problems), which this question did not ask for.`}}
+],
+G7:[
+ {label:"India — the development gap (Topic 2)", tags:["dev","weigh"],
+  drills:"The verified India instance — a Development Dynamics reading source at grades 7, 8 and 9: same source and command word, rising demand.",
+  values:SAMPLES.G7},
+ {label:"Mumbai — quality-of-life strategies (Topic 3)", tags:["recall","weigh"],
+  drills:"Mumbai strategies at three tiers — and the grade 8 must not be handed a menu of the source's strands.",
+  values:{time:`30`, year:`11`, topic:`Challenges of an Urbanising World — Mumbai: quality of life and the strategies used to improve it`, paper:`paper1`, commandword:`Assess the success of ... — weigh the successes against the limitations and reach a supported judgement`, material:`Mumbai is on India's west coast in Maharashtra — a coastal megacity of over 20 million people and India's financial capital. Around 55-60% of its people live in informal settlements on a small fraction of the land. Dharavi is thought to be Asia's largest slum: roughly 1 million people in about 2 square kilometres, with a thriving informal economy (pottery, leather, textiles, recycling) turning over an estimated US$1 billion a year.
+Problems: piped water only about 2 hours a day at shared standpipes; around one toilet per 1,440 people (UN); open sewers; overcrowded self-built homes with high fire risk; water-borne disease spreads quickly.
+Top-down: Vision Mumbai (2003) aimed to make Mumbai a 'world-class city', cutting the slum share and building mass affordable housing; the Slum Rehabilitation Authority clears slum land and rehouses eligible residents in high-rise flats of about 300 sq ft. Criticisms: residents were not consulted, the small flats break up the live-work economy, an eligibility cut-off date excludes many, and several projects stalled.
+Bottom-up: SPARC (an NGO), with the National Slum Dwellers Federation and Mahila Milan, builds community-run toilet blocks connected to city sewers and water, and residents improve their own homes on their own terms.
+Evaluation: top-down brings scale and funding but displaces people and ignores livelihoods; bottom-up fits residents' real needs and keeps communities together but is small-scale and slow — the two work best combined.`, question:`Assess the success of attempts to improve the quality of life of people living in Mumbai. (8 marks)`, levels:L8, words:`150`}},
+ {label:"Typhoon Haiyan — responses (Topic 1, physical)", tags:["recall","weigh"],
+  drills:"A physical topic — responses to Typhoon Haiyan; the vague aid figures stay vague in the source, so the tiers must weigh effectiveness, not recite invented sums.",
+  values:{time:`30`, year:`11`, topic:`Hazardous Earth — tropical cyclones: Typhoon Haiyan (Philippines, 2013)`, paper:`paper1`, commandword:`Assess the effectiveness of ... — weigh immediate against long-term responses and reach a judgement`, material:`Typhoon Haiyan (local name Yolanda) struck the central Philippines on 8 November 2013 — a category 5 'super typhoon' and one of the strongest landfalls ever recorded, with sustained winds of about 300 km/h. It made first landfall near Guiuan in Eastern Samar and tracked west across the Visayas; Tacloban city on Leyte was worst hit, where a storm surge of over 5 metres destroyed the airport terminal and flooded evacuation centres.
+Impacts: 6,300 people confirmed dead in the official national count, most in the Eastern Visayas — Tacloban alone lost over 2,000; about 550,000 houses destroyed and a further 590,000 damaged; several million people displaced; fishing boats and coconut plantations wrecked, with tens of millions of coconut trees lost.
+Short-term responses: warnings were broadcast two days ahead and hundreds of thousands of people were evacuated — but many evacuation centres were not built for a surge of that height, and people died inside them. A large international relief effort followed: foreign warships and aircraft delivered aid, and a UN appeal raised a lot of money.
+Long-term responses: 'build back better' rebuilding standards, a no-build zone along parts of the coast, plans to resettle coastal families further inland, mangroves replanted as a natural surge buffer, and cash-for-work schemes paying residents to clear debris. Recovery has been slower than promised — permanent housing and resettlement lagged years behind the pledges.`, question:`Assess the effectiveness of the immediate and long-term responses to Typhoon Haiyan. (8 marks)`, levels:L8, words:`160`}}
+],
+G8:[
+ {label:"Mumbai megacity 8-marker (Paper 1)", tags:["weigh","recall"],
+  drills:"The verified Mumbai instance — anonymised error table, did-you-make-this column, apply-it redo.",
+  values:SAMPLES.G8},
+ {label:"Birmingham ward-data 8-marker (Paper 2, figure-based)", tags:["evidence","weigh"],
+  drills:"A figure-based Paper 2 assessment — feedback keyed to quote-the-figure errors, with the ward table inside the question.",
+  values:{year:`11`, topic:`UK's Evolving Human Landscape — Birmingham: quality-of-life strategies (Paper 2 figure question)`, paper:`paper2`, keyskill:`Use evidence from the figure — quote values with their direction; 'it got better' without a number scores nothing. The one thing to fix: answers that never quote a single value.`, levelsmode:`paste`, levels:L8, question:SAMPLES.G6.question, summary:`Year 11 sat the 8-mark Birmingham question below (29 scripts).
+- 16 of 29 described the strategies and said life 'got better' but never quoted a single value from Figure 4.
+- 7 of 29 wrote a successes list and a problems list and never weighed them (stalled at Level 2).
+- 4 of 29 quoted a value but got the direction wrong (said unemployment rose in Ward A).
+- Strengths: most scripts used the terms regeneration and inequality correctly; about half structured answers with point + develop; a few used the Ward B comparison well to test what 'success' means.`}},
+ {label:"Data-skills test — no mark scheme to paste", tags:["pct","avg","traps"],
+  drills:"A marked data-skills test with NO mark scheme pasted — exercises the withheld-levels route: Copilot must ask for the scheme, never invent one.",
+  values:{year:`11`, topic:`Geographical skills — population-change data test on the six-city census table`, paper:`paper2`, keyskill:`Show the working — percentage change with the earlier year as the base, and the median of an even list as the mean of the two middle values written out. The one thing to fix: bare answers with no working.`, levelsmode:`withheld`, levels:``, question:`Q4. Calculate the percentage change in Leicester's population between the 2011 Census (329,839) and the 2021 Census (368,572). Give your answer to one decimal place. You must show your working. (2 marks)
+Q5. Using Figure 1 (the six-city census table), calculate the median 2021 population. You must show your working. (2 marks)`, summary:`Year 11 sat a 10-question data-skills test on the six-city census table (28 scripts).
+- 11 of 28 gave a bare percentage with no working, and several of those used 2021 as the base year.
+- 9 of 28 found the median by picking the third row of the unordered table instead of ordering the six values and averaging the middle two.
+- Some scripts rounded at every step, so final answers drifted from the mark-scheme value.
+- Strengths: the read-off questions were near-perfect; most scripts attempted every question; a few showed textbook three-line working throughout.`}}
+]
+};
+
+/* ===== payoff panel: what each card returns (from its EXPECTATION structure) + its real test pedigree ===== */
+const PAYOFF = {
+G1:{returns:[
+  "A one-side organiser: location line, then 8-12 'facts that earn marks' — each carrying a number or named place.",
+  "Causes, then impacts split social / economic / environmental with positives and negatives separated.",
+  "Strategies labelled top-down vs bottom-up, and a two-sentence modelled Level 3 judgement.",
+  "Three practice 'Assess...' questions in exam wording, plus a 'find this before the exam' list of every gap in your notes."],
+ tested:"Hardened over three test rounds, ending with a vacuum test: fed six scrappy note-lines it invented nothing — it flagged the gaps instead."},
+G2:{returns:[
+  "A 250-300-word Level 3 model at a realistic Year 11 standard, word count printed.",
+  "The same model annotated line by line against YOUR pasted mark scheme — every note must quote the scheme.",
+  "A deliberate Level 2 version plus a 4-question spot-the-difference task for the class.",
+  "A 'find this before display' gap list."],
+ tested:"Three rounds including a vacuum test: even when the notes begged for Mumbai's famous statistics, none leaked in."},
+G3:{returns:[
+  "Eight questions in rising tariff, ending in a real-format 8-marker naming the figure.",
+  "A fully worked answer key — every calculation printed as formula, substituted values, result.",
+  "An independent self-check under every calculation (each answer re-derived a second way).",
+  "Indicative for/against content for the 8-marker, plus a maths-skill log per question."],
+ tested:"Survived an arithmetic stress test — fiddly decimals, a missing cell and a mixed-units trap — with every value verified independently by machine."},
+G4:{returns:[
+  "A six-stage enquiry summary and a methods table: strength / limitation / improvement in accuracy-reliability-sampling vocabulary.",
+  "A primary-vs-secondary judgement box and a model 8-mark paragraph.",
+  "Six practice questions including an unseen plan to critique — all answers walled in a cut-off section.",
+  "A 'find this before revising' list and a commit-to-memory box."],
+ tested:"Four rounds: it never invented a method, finding or secondary-source result, even from a starved two-method paste."},
+G5:{returns:[
+  "A mini resource booklet (your sources laid out as Figures 1-3) and four Paper 3-style questions: 1, 2, 8 and 12 marks.",
+  "A balance check proving every option has a real case FOR and AGAINST before pupils see it.",
+  "A Level 3 plan for the 12-marker plus a source-use ledger showing every figure earning its place.",
+  "Everything pupil-facing above a cut line; answers below, so it works as unseen practice."],
+ tested:"Four rounds: it spotted and rewrote a deliberately planted strawman option, and refused to guess a missing data cell."},
+G6:{returns:[
+  "The rule in one line, then 'why we lost marks' — one line per error you actually reported.",
+  "A PURPLE-BOX model with the command word glossed and a sentence starter.",
+  "Three fresh practice items holding the exact command word, hardest last, plus the original question to redo in green pen.",
+  "Answers below a cut line so the redo is a real attempt."],
+ tested:"Four runs and the invention seal never broke; it refuses to pad the error list with mistakes you did not report."},
+G7:{returns:[
+  "A reading source condensed ONLY from your material, with a glossary.",
+  "The same task at grades 7, 8 and 9 — same source, same command word, rising demand.",
+  "Per-tier models and a 'what just-missing looks like' marker's note, below the cut line.",
+  "A fill-in list of every gap to close before the homework goes out."],
+ tested:"Four clean passes — including refusing to fake the three tiers when the mark scheme was withheld."},
+G8:{returns:[
+  "An individual reflection box keyed to each pupil's own marked script.",
+  "An anonymous class error table with a 'Did you make this?' column before the fixes.",
+  "'What the class did well', an apply-it redo with RAG self-assessment, and a purple-box teacher message.",
+  "The apply-it model below a cut line."],
+ tested:"Four rounds: planted pupil names were stripped every time, and it will not manufacture a strength — or an error — you did not report."}
+};
+
+/* ===== reply checker: pure logic (no DOM) ===== */
+function numTokens(t){
+  /* a number counts as a PERCENTAGE if written 14%, 14 %, 14 per cent or 14 percent */
+  const out=[]; const re=/(\d+(?:[.,]\d+)*)\s?(?:%|per\s?cent\b|percent\b)|\d+(?:[.,]\d+)*/gi; let m;
+  while((m=re.exec(t))!==null){
+    const pct = m[1]!==undefined;
+    let n=(pct?m[1]:m[0]).replace(/\s/g,"").replace(/,/g,"");
+    if(n.indexOf(".")>=0){ n=n.replace(/0+$/,"").replace(/\.$/,""); }
+    out.push({n:n,pct:pct});
+  }
+  return out;
+}
+function replyFindings(reply, sourceText){
+  const f={garble:[],numbers:[]};
+  if(/[−×÷]/.test(reply)) f.garble.push("Typeset maths characters (a real minus or times sign, not the keyboard - or x) — the maths-mode garble. Ask Copilot to reprint in plain text using keyboard characters.");
+  const run=reply.match(/[A-Za-z]{27,}/);
+  if(run) f.garble.push("Words printed with no spaces ('"+run[0].slice(0,32)+"...') — collapsed spacing, the classic maths-mode tell. Ask for a plain-text reprint.");
+  if(/\\[\[\(]/.test(reply)) f.garble.push("A backslash before a bracket — the exact LaTeX trigger the cards forbid. Ask for a reprint with round-bracket flags and no backslashes.");
+  else if(/[\[\]]/.test(reply)) f.garble.push("Square brackets in the reply — the cards demand round brackets, because a square bracket can flip Copilot into maths mode on the next reply.");
+  const seen={},dups=[];
+  reply.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>=40).forEach(l=>{ seen[l]=(seen[l]||0)+1; if(seen[l]===2) dups.push(l); });
+  if(dups.length) f.garble.push("The same line printed twice ('"+dups[0].slice(0,48)+"...') — double-printing is a garble sign.");
+  /* a bare number in the source does NOT licence the same number as a percentage in the reply:
+     turning '14 wards' into 'fell by 14%' is an invention. A percentage is only cleared by a
+     percentage; a bare number is cleared by the number in any form. */
+  const allowAny={}, allowPct={};
+  numTokens(sourceText).forEach(o=>{ allowAny[o.n]=true; if(o.pct) allowPct[o.n]=true; });
+  const counts={};
+  numTokens(reply).forEach(o=>{
+    if(o.pct ? allowPct[o.n] : allowAny[o.n]) return;
+    const v=parseFloat(o.n);
+    if(!o.pct && o.n.indexOf(".")<0 && v<=20) return;
+    counts[o.n+(o.pct?"%":"")]=true;
+  });
+  f.numbers=Object.keys(counts);
+  return f;
+}
+
+/* ===== helpers ===== */
+function T(x, tok){ return (x && x.trim()) ? x.trim() : tok; }
+function fill(tpl, map){ return tpl.replace(/\{\{(\w+)\}\}/g, function(m,k){ return (k in map) ? map[k] : m; }); }
+
+/* select value -> exact clause inserted into the verbatim prompt */
+const ROUTE_G2 = { paper1:"PAPER 1 — case-study based", paper2:"PAPER 2 — 'You must use evidence from Figure X'" };
+const ENQ_G4   = { rivers:"RIVERS (physical)", urban:"DYNAMIC URBAN AREAS (human)" };
+const PAPER_G6 = { paper1:"PAPER 1 case-study", paper2:"PAPER 2 figure-based", paper3:"PAPER 3 decision" };
+const PAPER_G7 = { paper1:"PAPER 1 case-study", paper2:"PAPER 2 UK-challenges", paper3:"PAPER 3 issue-evaluation" };
+const PAPER_G8 = { paper1:"PAPER 1 case-study", paper2:"PAPER 2 UK-challenges-and-figure-skills", paper3:"PAPER 3 issue-evaluation" };
+
+/* ===== the eight cards ===== */
+const CARDS = [
+{
+ id:"G1", label:"G1 · Case-study knowledge organiser (Paper 1)",
+ note:"One revisable page per case study, built to feed Paper 1 8-mark 'Assess' answers — balanced for and against, with a 'find this before the exam' teaching list.",
+ fields:[
+   {key:"year",label:"Year group",hint:"e.g. 11",type:"text"},
+   {key:"topic",label:"Topic and case study",hint:"e.g. Topic 3 — Mumbai: quality of life and strategies to improve it",type:"text"},
+   {key:"notes",label:"Your case-study notes — paste everything",hint:"The organiser is built only from what you paste here.",type:"textarea",big:true,required:true}
+ ],
+ sample:SAMPLES.G1,
+ build(v){ return fill(TPL.G1,{
+   year:T(v.year,"[YEAR]"),
+   topic:T(v.topic,"[TOPIC AND CASE STUDY — e.g. 'Topic 3 — Mumbai: quality of life and strategies to improve it']"),
+   notes:T(v.notes,"[PASTE ALL YOUR CASE-STUDY NOTES HERE]")
+ }); }
+},
+{
+ id:"G2", label:"G2 · 8-mark model answer, annotated (Paper 1 or 2)",
+ note:"A Level 3 model answer, annotated against the levels, plus a deliberate Level 2 decoy. Choose Paper 1 (case study) or Paper 2 (uses a Figure).",
+ fields:[
+   {key:"route",label:"Which question type?",type:"select",options:[
+     {value:"paper1",label:"Paper 1 — case-study based"},
+     {value:"paper2",label:"Paper 2 — 'You must use evidence from Figure X'"}]},
+   {key:"year",label:"Year group",hint:"e.g. 11",type:"text"},
+   {key:"weakness",label:"Your class's persistent weakness",hint:"e.g. they write two lists and never weigh to a judgement.",type:"textarea"},
+   {key:"question",label:"The 8-mark question — paste",type:"textarea",required:true},
+   {key:"levels",label:"The levels mark scheme — paste",type:"textarea",required:true},
+   {key:"material",label:"Case-study facts, or the figure and its data — paste",type:"textarea",big:true,required:true}
+ ],
+ sample:SAMPLES.G2,
+ build(v){ return fill(TPL.G2,{
+   year:T(v.year,"[YEAR]"),
+   route:ROUTE_G2[v.route]||ROUTE_G2.paper1,
+   weakness:T(v.weakness,"[YOUR CLASS'S PERSISTENT WEAKNESS]"),
+   question:T(v.question,"[PASTE THE 8-MARK QUESTION]"),
+   levels:T(v.levels,"[PASTE THE LEVELS MARK SCHEME]"),
+   material:T(v.material,"[PASTE THE CASE-STUDY FACTS, OR DESCRIBE THE FIGURE AND ITS DATA]")
+ }); }
+},
+{
+ id:"G3", label:"G3 · Paper 2 figure-skills workout",
+ note:"An exam-style figure-skills workout with a fully-worked, self-checked answer key you can verify line by line — built only from data you paste.",
+ fields:[
+   {key:"year",label:"Year group",hint:"e.g. 11",type:"text"},
+   {key:"weakness",label:"Your class's weak spots",hint:"e.g. they confuse absolute change with percentage change.",type:"textarea"},
+   {key:"data",label:"The data table — paste the numbers",hint:"Use tabs or | between columns so the table stays readable.",type:"textarea",big:true,required:true},
+   {key:"context",label:"What the data shows + topic context",hint:"e.g. population change in UK cities, links to our Birmingham study.",type:"textarea"}
+ ],
+ sample:SAMPLES.G3,
+ build(v){ return fill(TPL.G3,{
+   year:T(v.year,"[YEAR]"),
+   weakness:T(v.weakness,"[YOUR CLASS'S WEAK SPOTS]"),
+   data:T(v.data,"[PASTE THE DATA TABLE]"),
+   context:T(v.context,"[WHAT THE DATA SHOWS AND THE TOPIC CONTEXT]")
+ }); }
+},
+{
+ id:"G4", label:"G4 · Fieldwork revision pack (Paper 2 Section C)",
+ note:"A fieldwork revision pack for Paper 2 Section C — your own enquiry plus an unseen scenario to critique. Choose the rivers or the urban enquiry.",
+ fields:[
+   {key:"enquiry",label:"Which enquiry?",type:"select",options:[
+     {value:"rivers",label:"Rivers (physical)"},
+     {value:"urban",label:"Dynamic urban areas (human)"}]},
+   {key:"year",label:"Year group",hint:"e.g. 11",type:"text"},
+   {key:"question",label:"Enquiry question / hypothesis — paste",type:"textarea",required:true},
+   {key:"location",label:"Location",type:"text"},
+   {key:"methods",label:"Data-collection methods and sampling used",type:"textarea"},
+   {key:"presentation",label:"How you presented the data",type:"textarea"},
+   {key:"findings",label:"Findings and conclusion",type:"textarea"},
+   {key:"secondary",label:"Secondary data you used",type:"textarea"},
+   {key:"problems",label:"Problems and limitations you actually hit",type:"textarea"}
+ ],
+ sample:SAMPLES.G4,
+ build(v){ return fill(TPL.G4,{
+   enquiry:ENQ_G4[v.enquiry]||ENQ_G4.rivers,
+   year:T(v.year,"[YEAR]"),
+   question:T(v.question,"[PASTE ENQUIRY QUESTION / HYPOTHESIS]"),
+   location:T(v.location,"[PASTE LOCATION]"),
+   methods:T(v.methods,"[PASTE METHODS AND SAMPLING]"),
+   presentation:T(v.presentation,"[PASTE HOW YOU PRESENTED THE DATA]"),
+   findings:T(v.findings,"[PASTE FINDINGS AND CONCLUSION]"),
+   secondary:T(v.secondary,"[PASTE SECONDARY DATA YOU USED]"),
+   problems:T(v.problems,"[PASTE PROBLEMS AND LIMITATIONS YOU HIT]")
+ }); }
+},
+{
+ id:"G5", label:"G5 · Paper 3 decision-making practice (mini-DME)",
+ note:"A mini decision-making exercise mirroring Paper 3 Section D, from sources you paste. Paste your three options, or ask Copilot to draft them under the balance rule.",
+ fields:[
+   {key:"year",label:"Year group",hint:"e.g. 11",type:"text"},
+   {key:"weakness",label:"Our pupils' weakness",hint:"e.g. they retell the booklet instead of using it as evidence.",type:"textarea"},
+   {key:"context",label:"Context passage(s) — paste",type:"textarea",big:true,required:true},
+   {key:"data",label:"Data table — paste",type:"textarea"},
+   {key:"stakeholders",label:"Stakeholder views — paste",type:"textarea"},
+   {key:"optmode",label:"The three options",type:"select",options:[
+     {value:"paste",label:"I'll paste my three options"},
+     {value:"draft",label:"Ask Copilot to draft three options"}]},
+   {key:"options",label:"Your three options — paste",hint:"Only needed if you chose 'I'll paste my three options'.",type:"textarea",showIf:function(v){return v.optmode!=="draft";}},
+   {key:"coursetopics",label:"Course topics to connect to",hint:"e.g. Topic 9 energy security, Topic 8 rainforest threats.",type:"text"}
+ ],
+ sample:SAMPLES.G5,
+ build(v){
+   const opt = (v.optmode==="draft")
+     ? "draft three options from my sources, ranging from full exploitation to full protection"
+     : T(v.options,"[PASTE THE THREE OPTIONS]");
+   return fill(TPL.G5,{
+     year:T(v.year,"[YEAR]"),
+     weakness:T(v.weakness,"[OUR PUPILS' WEAKNESS]"),
+     context:T(v.context,"[PASTE CONTEXT PASSAGE(S)]"),
+     data:T(v.data,"[PASTE DATA TABLE]"),
+     stakeholders:T(v.stakeholders,"[PASTE STAKEHOLDER VIEWS]"),
+     options:opt,
+     coursetopics:T(v.coursetopics,"[COURSE TOPICS TO CONNECT TO]")
+   });
+ }
+},
+{
+ id:"G6", label:"G6 · DIRT redo sheet from a 1GB0 question",
+ note:"A 20-minute DIRT redo that fixes one error pattern. Purple/green marking policy built in, same-skill practice items, answers walled below the cut line.",
+ fields:[
+   {key:"year",label:"Year group",hint:"e.g. 11",type:"text"},
+   {key:"rule",label:"The rule to drill (one line)",hint:"e.g. Assess means weigh and judge — two lists is Level 2.",type:"textarea"},
+   {key:"paper",label:"Which paper?",type:"select",options:[
+     {value:"paper1",label:"Paper 1 — case-study"},
+     {value:"paper2",label:"Paper 2 — figure-based"},
+     {value:"paper3",label:"Paper 3 — decision"}]},
+   {key:"question",label:"The exam question (+ any figure description) — paste",type:"textarea",big:true,required:true},
+   {key:"levels",label:"The mark scheme / levels wording — paste",type:"textarea"},
+   {key:"wronganswers",label:"Common wrong answers + rough counts — paste",hint:"e.g. 13 of 28 listed impacts without weighing them.",type:"textarea",required:true}
+ ],
+ sample:SAMPLES.G6,
+ build(v){ return fill(TPL.G6,{
+   year:T(v.year,"[YEAR]"),
+   rule:T(v.rule,"[THE RULE TO DRILL, IN ONE LINE]"),
+   paper:PAPER_G6[v.paper]||PAPER_G6.paper1,
+   question:T(v.question,"[PASTE THE EXAM QUESTION, INCLUDING ANY FIGURE DESCRIPTION]"),
+   levels:T(v.levels,"[PASTE THE MARK SCHEME OR LEVELS WORDING]"),
+   wronganswers:T(v.wronganswers,"[PASTE THE COMMON WRONG ANSWERS AND ROUGH COUNTS]")
+ }); }
+},
+{
+ id:"G7", label:"G7 · Three-tier reading-and-response homework",
+ note:"One homework at grades 7, 8 and 9 — same source and skill, rising demand. A short reading source built only from your material, then the task at three tiers.",
+ fields:[
+   {key:"time",label:"Homework time (minutes)",hint:"e.g. 30",type:"text"},
+   {key:"year",label:"Year group",hint:"e.g. 11",type:"text"},
+   {key:"topic",label:"Topic",type:"text"},
+   {key:"paper",label:"Which paper?",type:"select",options:[
+     {value:"paper1",label:"Paper 1 — case-study"},
+     {value:"paper2",label:"Paper 2 — UK challenges"},
+     {value:"paper3",label:"Paper 3 — issue-evaluation"}]},
+   {key:"commandword",label:"Command word + skill the tiers train",hint:"e.g. Assess — weigh and judge.",type:"textarea"},
+   {key:"material",label:"Material for the reading source — paste",hint:"The source is built only from this.",type:"textarea",big:true,required:true},
+   {key:"question",label:"The question / task — paste",type:"textarea"},
+   {key:"levels",label:"Levels / grade descriptors — paste",hint:"If you have none, leave blank and Copilot will ask.",type:"textarea"},
+   {key:"words",label:"Source length (words)",hint:"e.g. 150",type:"text"}
+ ],
+ sample:SAMPLES.G7,
+ build(v){ return fill(TPL.G7,{
+   time:T(v.time,"30"),
+   year:T(v.year,"[YEAR]"),
+   topic:T(v.topic,"[TOPIC]"),
+   paper:PAPER_G7[v.paper]||PAPER_G7.paper1,
+   commandword:T(v.commandword,"[COMMAND WORD AND SKILL THE THREE TIERS ARE BUILT ON]"),
+   material:T(v.material,"[PASTE THE MATERIAL THE READING SOURCE MUST BE BUILT FROM]"),
+   question:T(v.question,"[PASTE THE QUESTION OR TASK]"),
+   levels:T(v.levels,"[PASTE THE LEVELS OR GRADE DESCRIPTORS — or leave blank and Copilot will ask]"),
+   words:T(v.words,"150")
+ }); }
+},
+{
+ id:"G8", label:"G8 · Whole-class feedback sheet (marked assessment)",
+ note:"An anonymous whole-class feedback sheet from a marked assessment — individual reflection, class error table with a 'did you make this?' column, apply-it redo. Never names a pupil.",
+ fields:[
+   {key:"year",label:"Year group",hint:"e.g. 11",type:"text"},
+   {key:"topic",label:"Topic",type:"text"},
+   {key:"paper",label:"Which paper?",type:"select",options:[
+     {value:"paper1",label:"Paper 1 — case-study"},
+     {value:"paper2",label:"Paper 2 — UK challenges & figure skills"},
+     {value:"paper3",label:"Paper 3 — issue-evaluation"}]},
+   {key:"keyskill",label:"Key skill / command word + the one thing to fix",type:"textarea"},
+   {key:"levelsmode",label:"Do you have the mark scheme?",type:"select",options:[
+     {value:"paste",label:"I'll paste the levels / mark scheme"},
+     {value:"withheld",label:"I don't have it — ask Copilot to request it"}]},
+   {key:"summary",label:"Class marking summary / error record — paste",hint:"Strip pupil names before pasting.",type:"textarea",big:true,required:true},
+   {key:"question",label:"The exam question(s) — paste",type:"textarea"},
+   {key:"levels",label:"The levels / mark scheme — paste",type:"textarea",showIf:function(v){return v.levelsmode!=="withheld";}}
+ ],
+ sample:SAMPLES.G8,
+ build(v){
+   const lv = (v.levelsmode==="withheld")
+     ? "I do not have the levels or mark scheme wording — please ask me for it rather than inventing levels or grade-boundary wording"
+     : T(v.levels,"[PASTE THE LEVELS OR MARK SCHEME]");
+   return fill(TPL.G8,{
+     year:T(v.year,"[YEAR]"),
+     topic:T(v.topic,"[TOPIC]"),
+     paper:PAPER_G8[v.paper]||PAPER_G8.paper1,
+     keyskill:T(v.keyskill,"[KEY SKILL OR COMMAND WORD, AND THE ONE THING TO FIX]"),
+     summary:T(v.summary,"[PASTE THE CLASS MARKING SUMMARY OR ERROR RECORD]"),
+     question:T(v.question,"[PASTE THE EXAM QUESTION(S)]"),
+     levels:lv
+   });
+ }
+}
+];
+
+/* ===== UI ===== */
+const sel=document.getElementById("cardsel");
+const fieldsEl=document.getElementById("fields");
+const noteEl=document.getElementById("cardnote");
+const outEl=document.getElementById("out");
+const missEl=document.getElementById("missing");
+const countEl=document.getElementById("count");
+
+CARDS.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=c.label;sel.appendChild(o);});
+
+function currentCard(){ return CARDS[+sel.value]; }
+
+function renderFields(){
+  const c=currentCard();
+  noteEl.textContent=c.note;
+  renderExFocus();
+  renderPayoff();
+  fieldsEl.innerHTML="";
+  c.fields.forEach(f=>{
+    const lab=document.createElement("label");lab.className="field";lab.id="wrap_"+f.key;
+    let inner=`<span class="lab">${f.label}</span>`;
+    if(f.hint) inner+=`<span class="hint">${f.hint}</span>`;
+    if(f.type==="select"){
+      inner+=`<select id="f_${f.key}">`+f.options.map(o=>`<option value="${o.value}">${o.label}</option>`).join("")+`</select>`;
+    } else if(f.type==="textarea"){
+      inner+=`<textarea id="f_${f.key}" class="${f.big?'big':''}"></textarea>`;
+    } else {
+      inner+=`<input type="text" id="f_${f.key}">`;
+    }
+    lab.innerHTML=inner;
+    fieldsEl.appendChild(lab);
+  });
+  fieldsEl.querySelectorAll("input,textarea,select").forEach(el=>{
+    el.addEventListener("input",update); el.addEventListener("change",update);
+  });
+  update();
+}
+
+function readValues(){
+  const c=currentCard();const v={};
+  c.fields.forEach(f=>{const el=document.getElementById("f_"+f.key);v[f.key]=el?el.value:"";});
+  return v;
+}
+
+function applyVisibility(v){
+  currentCard().fields.forEach(f=>{
+    if(!f.showIf) return;
+    const wrap=document.getElementById("wrap_"+f.key);
+    if(wrap) wrap.style.display = f.showIf(v) ? "" : "none";
+  });
+}
+
+function update(){
+  const c=currentCard();const v=readValues();
+  applyVisibility(v);
+  outEl.textContent=c.build(v);
+  const miss=c.fields.filter(f=>{
+    if(f.required===true){
+      if(f.showIf && !f.showIf(v)) return false;
+      return !(v[f.key]&&v[f.key].trim());
+    }
+    return false;
+  }).map(f=>f.label);
+  if(miss.length){missEl.classList.add("show");missEl.innerHTML="<b>Still to paste:</b> "+miss.join(" · ")+". The prompt below shows a placeholder where each is missing — fill it before you copy.";}
+  else{missEl.classList.remove("show");}
+  const words=outEl.textContent.trim().split(/\s+/).length;
+  countEl.textContent=words+" words";
+}
+
+/* ===== example picker ===== */
+const exfocus=document.getElementById("exfocus");
+const expick=document.getElementById("expick");
+const exdrills=document.getElementById("exdrills");
+
+function cardExamples(){ return EXBANK[currentCard().id]||[]; }
+
+function renderExFocus(){
+  const present=[];
+  cardExamples().forEach(e=>e.tags.forEach(t=>{ if(present.indexOf(t)<0) present.push(t); }));
+  exfocus.innerHTML="";
+  const all=document.createElement("option");all.value="all";all.textContent="All focuses";exfocus.appendChild(all);
+  present.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=TAGS[t]||t;exfocus.appendChild(o);});
+  exfocus.value="all";
+  renderExPick();
+}
+
+function renderExPick(){
+  const f=exfocus.value;
+  expick.innerHTML="";
+  cardExamples().forEach((e,i)=>{
+    if(f!=="all" && e.tags.indexOf(f)<0) return;
+    const o=document.createElement("option");o.value=i;o.textContent=e.label;expick.appendChild(o);
+  });
+  showDrills();
+}
+
+function showDrills(){
+  const e=cardExamples()[+expick.value];
+  exdrills.innerHTML = e ? "<b>What this drills:</b> "+e.drills+"<span class=\"extags\">"+e.tags.map(t=>TAGS[t]||t).join(" &middot; ")+"</span>" : "";
+}
+
+exfocus.addEventListener("change",renderExPick);
+expick.addEventListener("change",showDrills);
+
+document.getElementById("loadex").addEventListener("click",()=>{
+  const c=currentCard();const e=cardExamples()[+expick.value];if(!e)return;
+  c.fields.forEach(f=>{const el=document.getElementById("f_"+f.key);if(el&&e.values[f.key]!==undefined)el.value=e.values[f.key];});
+  update();
+});
+document.getElementById("clearall").addEventListener("click",()=>{
+  currentCard().fields.forEach(f=>{const el=document.getElementById("f_"+f.key);if(!el)return;if(el.tagName==="SELECT")el.selectedIndex=0;else el.value="";});
+  update();
+});
+document.getElementById("copybtn").addEventListener("click",()=>{
+  const showChip=(msg)=>{ const c=document.getElementById("copied");c.textContent=msg;c.classList.add("show");setTimeout(()=>c.classList.remove("show"),msg.length>12?4000:1600); };
+  const fallbackCopy=()=>{ /* locked-down browsers (school Edge under file://) can block the clipboard API */
+    try{
+      const ta=document.createElement("textarea"); ta.value=outEl.textContent;
+      ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.left="-9999px";
+      document.body.appendChild(ta); ta.select();
+      const okd=document.execCommand("copy"); document.body.removeChild(ta);
+      if(okd){ showChip("Copied ✓"); return; }
+    }catch(e){}
+    showChip("Copy blocked here — select the prompt text and press Ctrl+C");
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(outEl.textContent).then(()=>showChip("Copied ✓"), fallbackCopy);
+  } else fallbackCopy();
+});
+
+/* ===== payoff panel ===== */
+function renderPayoff(){
+  const p=PAYOFF[currentCard().id];
+  const el=document.getElementById("payoffbody"); if(!el) return;
+  el.innerHTML = p ? "<ul>"+p.returns.map(r=>"<li>"+r+"</li>").join("")+"</ul><p class=\"paytested\"><b>How it earned its place:</b> "+p.tested+"</p>" : "";
+}
+
+/* ===== reply checker UI ===== */
+function escHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+document.getElementById("chkbtn").addEventListener("click",()=>{
+  const chkout=document.getElementById("chkout");
+  const r=document.getElementById("chkin").value||"";
+  if(!r.trim()){ chkout.innerHTML="<div class=\"chkblock warn\"><b>Nothing pasted yet.</b> Paste Copilot's whole reply into the box above.</div>"; return; }
+  const f=replyFindings(r, outEl.textContent);
+  let h="";
+  if(f.garble.length){
+    h+="<div class=\"chkblock warn\"><b>Garble signs ("+f.garble.length+")</b><ul>"+f.garble.map(g=>"<li>"+escHtml(g)+"</li>").join("")+"</ul></div>";
+  }
+  if(f.numbers.length){
+    h+="<div class=\"chkblock warn\"><b>Numbers to check ("+f.numbers.length+")</b> — these do not appear in what you pasted. Each must be either a calculation you can follow in the printed working, or it comes out of the resource.<div class=\"numlist\">"+f.numbers.map(escHtml).join(" &middot; ")+"</div></div>";
+  }
+  if(!h) h="<div class=\"chkblock good\"><b>Nothing flagged.</b> Every number in the reply appears in your pasted material, and none of the garble tells are present. Still skim-read it — the checker cannot judge the geography.</div>";
+  chkout.innerHTML=h;
+});
+document.getElementById("chkclear").addEventListener("click",()=>{
+  document.getElementById("chkin").value="";
+  document.getElementById("chkout").innerHTML="";
+});
+
+/* ===== saved jobs + share codes ===== */
+const LSKEY="fwgeo_jobs_v1";
+function lsGet(){ try{ return JSON.parse(localStorage.getItem(LSKEY)||"[]"); }catch(e){ return []; } }
+function lsSet(a){ try{ localStorage.setItem(LSKEY,JSON.stringify(a)); return true; }catch(e){ return false; } }
+function saveMsg(m){ const el=document.getElementById("savemsg"); el.textContent=m; setTimeout(()=>{ if(el.textContent===m) el.textContent=""; },4000); }
+function refreshSaved(){
+  const s=document.getElementById("savedsel"); s.innerHTML="";
+  lsGet().forEach((j,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=j.name; s.appendChild(o); });
+}
+function currentState(){ return { cardId: currentCard().id, values: readValues() }; }
+function applyState(st){
+  const idx=CARDS.findIndex(c=>c.id===st.cardId); if(idx<0) return false;
+  sel.value=String(idx); renderFields();
+  CARDS[idx].fields.forEach(f=>{ const el=document.getElementById("f_"+f.key); if(el&&st.values&&st.values[f.key]!==undefined) el.value=st.values[f.key]; });
+  update(); return true;
+}
+document.getElementById("savejob").addEventListener("click",()=>{
+  const nameEl=document.getElementById("savename");
+  const name=(nameEl.value.trim()||currentCard().label+" — "+new Date().toLocaleDateString("en-GB"));
+  const jobs=lsGet(); jobs.unshift(Object.assign({name:name,ts:Date.now()},currentState()));
+  if(jobs.length>30) jobs.length=30;
+  if(lsSet(jobs)){ refreshSaved(); nameEl.value=""; saveMsg("Saved: "+name); }
+  else saveMsg("Could not save — this browser is blocking local storage.");
+});
+document.getElementById("loadjob").addEventListener("click",()=>{
+  const j=lsGet()[+document.getElementById("savedsel").value];
+  if(!j){ saveMsg("Nothing saved yet."); return; }
+  applyState(j); saveMsg("Loaded: "+j.name);
+});
+document.getElementById("deljob").addEventListener("click",()=>{
+  const i=+document.getElementById("savedsel").value; const jobs=lsGet();
+  if(!jobs[i]){ saveMsg("Nothing to delete."); return; }
+  const gone=jobs.splice(i,1)[0]; lsSet(jobs); refreshSaved(); saveMsg("Deleted: "+gone.name);
+});
+document.getElementById("sharejob").addEventListener("click",()=>{
+  try{
+    const code="FWGEO1."+btoa(unescape(encodeURIComponent(JSON.stringify(currentState()))));
+    const toBox=()=>{ document.getElementById("sharein").value=code; saveMsg("Code placed in the box — copy it from there."); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(()=>saveMsg("Share code copied — paste it to a colleague (email or Teams)."), toBox);
+    } else toBox(); /* clipboard API blocked or missing: the code still reaches the teacher */
+  }catch(e){ saveMsg("Could not build a share code."); }
+});
+document.getElementById("loadcode").addEventListener("click",()=>{
+  /* Teams and email wrap long codes onto several lines and can smuggle in non-breaking spaces —
+     strip ALL whitespace first, then the prefix, then anything that is not a base64 character. */
+  const raw=document.getElementById("sharein").value.replace(/\s+/g,"");
+  if(!raw){ saveMsg("Paste a share code first."); return; }
+  try{
+    const st=JSON.parse(decodeURIComponent(escape(atob(raw.replace(/^FWGEO1\.?/,"").replace(/[^A-Za-z0-9+/=]/g,"")))));
+    if(applyState(st)){ saveMsg("Loaded the shared job."); document.getElementById("sharein").value=""; }
+    else saveMsg("That code refers to a card this file does not have.");
+  }catch(e){ saveMsg("That does not look like a valid share code."); }
+});
+refreshSaved();
+
+sel.addEventListener("change",renderFields);
+renderFields();
+</script>
+</body>
+</html>
